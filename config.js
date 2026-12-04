@@ -1,151 +1,141 @@
 window.PASS_CONFIG = {
-  // Ключ хранения прогресса в браузере (поменяй версию при сбросе у мужа)
-  STORAGE_KEY: "privilege_club_2027_v1",
+  STORAGE_KEY: "eternal_love_2027_v1",
 
-  // Заголовок в шапке
-  APP_TITLE: "PRIVILEGE CLUB",
-  SEASON_LABEL: "2027 // BLACK",
+  APP_TITLE: "Eternal Love",
+  SEASON_LABEL: "Новый год 2027",
 
-  // Ежемесячный бонус (1 случайный дополнительный заряд раз в месяц)
+  /* Ежемесячный бонус */
   SURPRISE: {
-    id: "monthly_compliment",
-    title: "КОМПЛИМЕНТ ОТ КЛУБА",
-    subtitle: "1 закрытый розыгрыш дополнительного слота каждый месяц.",
+    id: "monthly_bonus",
+    title: "Бонус",
+    subtitle: "Один сюрприз в дополнении к указанным ниже",
     monthlyLimit: 1
   },
 
-  // Сколько раз за год можно обменять неиспользованный слот на другой
+  /* Лимит обменов неиспользованных желаний на год */
   SWAP_LIMIT: 3,
 
-  // Категории для фильтрации
+  /* Вкладки фильтрации для основного списка */
   CATEGORIES: [
-    { id: "ALL", label: "Все привилегии" },
+    { id: "ALL", label: "Все" },
     { id: "RELAX", label: "Релакс" },
-    { id: "LIFESTYLE", label: "Вкус и быт" },
-    { id: "SPECIAL", label: "Особые права" }
+    { id: "LIFESTYLE", label: "Вкус и отдых" }
   ],
 
-  // Список клубных привилегий
+  /* Список всех привилегий */
   CARDS: [
-    {
-      id: "back_massage",
-      code: "PR-01",
-      cat: "RELAX",
-      type: "standard",
-      title: "Массаж спины",
-      tag: "СНЯТИЕ НАПРЯЖЕНИЯ // 30 МИН",
-      rule: "Полноценный расслабляющий или разминающий массаж спины и плеч в удобный вечер.",
-      badge: "ПО ЗАПРОСУ",
-      tier: "classic", // classic | priority | black
-      limit: 6
-    },
-    {
-      id: "foot_massage",
-      code: "PR-02",
-      cat: "RELAX",
-      type: "standard",
-      title: "Тёплый массаж стоп",
-      tag: "ВЕЧЕРНИЙ РИТУАЛ",
-      rule: "Тёплое полотенце, крем или масло и неспешный массаж стоп после тяжёлого дня.",
-      badge: "ВЕЧЕРОМ",
-      tier: "classic",
-      limit: 5
-    },
-    {
-      id: "full_body_massage",
-      code: "PR-03",
-      cat: "RELAX",
-      type: "standard",
-      title: "Массаж всего тела",
-      tag: "ПОЛНАЯ ПЕРЕЗАГРУЗКА",
-      rule: "Сеанс глубокого расслабления с маслом, приглушённым светом и без спешки.",
-      badge: "ЗАРАНЕЕ",
-      tier: "priority",
-      limit: 3
-    },
-    {
-      id: "head_massage",
-      code: "PR-04",
-      cat: "RELAX",
-      type: "standard",
-      title: "Массаж головы",
-      tag: "АНТИСТРЕСС-ПРОТОКОЛ",
-      rule: "20 минут тишины и расслабляющего массажа головы и шеи.",
-      badge: "МГНОВЕННО",
-      tier: "classic",
-      limit: 6
-    },
-    {
-      id: "back_scratch",
-      code: "PR-05",
-      cat: "RELAX",
-      type: "standard",
-      title: "Почесать спинку ;)",
-      tag: "БЕЗУСЛОВНЫЙ КОМФОРТ",
-      rule: "Без таймера, отговорок и попыток закончить через две минуты.",
-      badge: "В ЛЮБОЙ МОМЕНТ",
-      tier: "classic",
-      limit: 8
-    },
-    {
-      id: "dinner_choice",
-      code: "PR-06",
-      cat: "LIFESTYLE",
-      type: "standard",
-      title: "Выбор блюда на ужин",
-      tag: "ШЕФ-МЕНЮ ПО ЗАКАЗУ",
-      rule: "Ты определяешь меню вечера — готовим дома или заказываем из любимого места.",
-      badge: "ДО 16:00",
-      tier: "classic",
-      limit: 5
-    },
-    {
-      id: "chore_free_day",
-      code: "PR-07",
-      cat: "LIFESTYLE",
-      type: "standard",
-      title: "День без бытовых дел",
-      tag: "ПОЛНЫЙ ИММУНИТЕТ",
-      rule: "Освобождение от любых домашних задач, поездок по делам и бытовых поручений на весь день.",
-      badge: "НАКАНУНЕ",
-      tier: "priority",
-      limit: 3
-    },
-    {
-      id: "yes_day",
-      code: "PR-08",
-      cat: "SPECIAL",
-      type: "standard",
-      title: "День «Да»",
-      tag: "РЕЖИМ ЗЕЛЁНОГО СВЕТА",
-      rule: "В течение дня принимаются и поддерживаются любые твои адекватные идеи, маршруты и авантюры.",
-      badge: "ЗА 1-2 ДНЯ",
-      tier: "priority",
-      limit: 2
-    },
+    /* ВЕРХНИЙ БЛОК: ОСОБЫЕ КАРТЫ (featured: true) */
     {
       id: "joker_card",
-      code: "PR-09",
+      featured: true,
       cat: "SPECIAL",
       type: "joker",
       title: "Джокер",
-      tag: "УНИВЕРСАЛЬНЫЙ ДУБЛИКАТ",
-      rule: "Позволяет активировать любую привилегию из списка выше, даже если её основной лимит исчерпан.",
-      badge: "ЛЮБОЙ СЛОТ",
-      tier: "black",
+      tag: "Любая привилегия",
+      rule: "Позволяет выбрать любую привилегию из списка ниже, даже если её основной лимит уже закончился.",
+      badge: "Универсальная",
       limit: 2
     },
     {
       id: "vip_custom",
-      code: "PR-10",
+      featured: true,
       cat: "SPECIAL",
       type: "vip",
-      title: "VIP // Личный запрос",
-      tag: "ИНДИВИДУАЛЬНЫЙ КОНСЬЕРЖ",
-      rule: "Любое адекватное желание на твоё усмотрение. Формулируется вручную при активации карты.",
-      badge: "BLACK TIER",
-      tier: "black",
+      title: "VIP",
+      tag: "Особое желание",
+      rule: "Любое адекватное желание на твой выбор — просто впиши его при активации.",
+      badge: "Без границ",
       limit: 1
+    },
+
+    /* ОСНОВНОЙ СПИСОК */
+    {
+      id: "back_massage",
+      featured: false,
+      cat: "RELAX",
+      type: "standard",
+      title: "Массаж спины",
+      tag: "30 минут релакса",
+      rule: "Полноценный расслабляющий или разминающий массаж спины и плеч в удобный вечер.",
+      badge: "По запросу",
+      limit: 6
+    },
+    {
+      id: "foot_massage",
+      featured: false,
+      cat: "RELAX",
+      type: "standard",
+      title: "Тёплый массаж стоп",
+      tag: "Вечерний отдых",
+      rule: "Массаж тёплой насадкой массажёра до полного расслабления.",
+      badge: "Вечером",
+      limit: 5
+    },
+    {
+      id: "full_body_massage",
+      featured: false,
+      cat: "RELAX",
+      type: "standard",
+      title: "Массаж всего тела",
+      tag: "Полная перезагрузка",
+      rule: "Долгий расслабляющий массаж всего тела с маслом, без спешки и суеты.",
+      badge: "Заранее",
+      limit: 3
+    },
+    {
+      id: "head_massage",
+      featured: false,
+      cat: "RELAX",
+      type: "standard",
+      title: "Массаж головы",
+      tag: "Тишина и покой",
+      rule: "20 минут полного спокойствия и расслабляющего массажа головы и шеи.",
+      badge: "В любой момент",
+      limit: 6
+    },
+    {
+      id: "back_scratch",
+      featured: false,
+      cat: "RELAX",
+      type: "standard",
+      title: "Почесать спинку ;)",
+      tag: "Без таймера",
+      rule: "По первому запросу, без отговорок и попыток закончить через пару минут.",
+      badge: "Мгновенно",
+      limit: 8
+    },
+    {
+      id: "dinner_choice",
+      featured: false,
+      cat: "LIFESTYLE",
+      type: "standard",
+      title: "Выбор блюда на ужин",
+      tag: "Меню вечера",
+      rule: "На ужин будет то, что ты захочешь — любое блюдо дома или заказ из любой доставки.",
+      badge: "До 16:00",
+      limit: 5
+    },
+    {
+      id: "chore_free_day",
+      featured: false,
+      cat: "LIFESTYLE",
+      type: "standard",
+      title: "День без бытовых дел",
+      tag: "Полный отдых",
+      rule: "Освобождение от любых домашних задач на весь день.",
+      badge: "Накануне",
+      limit: 3
+    },
+    {
+      id: "yes_day",
+      featured: false,
+      cat: "LIFESTYLE",
+      type: "standard",
+      title: "День «Да»",
+      tag: "Зелёный свет",
+      rule: "Соглашение со всеми твоими адекватными идеями, маршрутами и планами на этот день.",
+      badge: "За 1–2 дня",
+      limit: 2
     }
   ]
 };
