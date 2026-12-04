@@ -2,28 +2,29 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>PRIVILEGE CLUB // 2027</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Eternal Love</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="./config.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-base: #0B0C0E;
-      --bg-card: #13151A;
-      --bg-elevated: #1A1D24;
-      --border-subtle: #262932;
-      --border-gold: rgba(212, 175, 55, 0.38);
-      --text-main: #F4F1EA;
-      --text-muted: #8E8B84;
-      --gold: #D4AF37;
-      --gold-soft: rgba(212, 175, 55, 0.12);
-      --tier-classic: #7C8798;
-      --tier-priority: #C88A65;
-      --tier-black: #D4AF37;
-      --stamp-color: #C93B4B;
+      --bg-base: #0D131A;
+      --bg-secondary: #151E28;
+      --bg-elevated: #1D2835;
+      --border-soft: rgba(255, 255, 255, 0.08);
+      --border-gold: rgba(232, 197, 124, 0.35);
+      --text-primary: #F5F7FA;
+      --text-secondary: #96A3B3;
+      --gold: #E8C57C;
+      --gold-bg: rgba(232, 197, 124, 0.13);
+      --love-red: #E25563;
+      --love-bg: rgba(226, 85, 99, 0.14);
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
     }
 
     * {
@@ -35,530 +36,678 @@
 
     body {
       background-color: var(--bg-base);
-      color: var(--text-main);
-      font-family: 'Inter', -apple-system, sans-serif;
+      background-image:
+        radial-gradient(circle at 85% 0%, rgba(232, 197, 124, 0.10) 0%, transparent 45%),
+        radial-gradient(circle at 10% 15%, rgba(226, 85, 99, 0.08) 0%, transparent 40%);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       min-height: 100vh;
-      padding: 16px 14px 48px;
-      line-height: 1.4;
-    }
-
-    .serif { font-family: 'Cormorant Garamond', Georgia, serif; }
-    .mono { font-family: 'JetBrains Mono', monospace; }
-
-    /* ВЕРХНЯЯ ПАНЕЛЬ */
-    .top-hud {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      padding-bottom: 14px;
-      margin-bottom: 16px;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-    .season-badge {
-      display: inline-block;
-      font-size: 0.65rem;
-      letter-spacing: 0.12em;
-      color: var(--gold);
-      border: 1px solid var(--border-gold);
-      background: var(--gold-soft);
-      padding: 2px 7px;
-      border-radius: 2px;
-      margin-bottom: 5px;
-    }
-    .brand-title {
-      font-size: 1.75rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      line-height: 1;
-      color: var(--text-main);
-    }
-    .hud-stats {
-      text-align: right;
-      font-size: 0.7rem;
-      color: var(--text-muted);
+      padding: 16px 16px calc(36px + env(safe-area-inset-bottom));
       line-height: 1.45;
-    }
-    .hud-stats b { color: var(--gold); font-weight: 700; }
-
-    /* СЕКЦИЯ АКТИВНЫХ ПРИВИЛЕГИЙ */
-    .active-section {
-      margin-bottom: 20px;
-      display: none;
-    }
-    .section-label {
-      font-size: 0.68rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--gold);
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .section-label::before {
-      content: '';
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--gold);
+      overflow-x: hidden;
     }
 
-    /* ЕЖЕМЕСЯЧНЫЙ КОМПЛИМЕНТ */
-    .surprise-crate {
-      background: linear-gradient(135deg, #16181F 0%, #1D1A14 100%);
-      border: 1px solid var(--border-gold);
-      border-radius: 6px;
-      padding: 15px 16px;
-      margin-bottom: 18px;
-      cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.15s ease;
-    }
-    .surprise-crate:active { transform: scale(0.99); }
-    .surprise-crate.depleted {
-      border-color: var(--border-subtle);
-      background: var(--bg-card);
-      cursor: default;
-    }
-    .surprise-crate.depleted .crate-title,
-    .surprise-crate.depleted .crate-sub { opacity: 0.55; }
-
-    .crate-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-    }
-    .crate-tag {
-      font-size: 0.65rem;
-      letter-spacing: 0.08em;
-      color: #0B0C0E;
-      background: var(--gold);
-      padding: 3px 8px;
-      font-weight: 700;
-      border-radius: 2px;
-    }
-    .crate-tag.empty {
-      background: var(--bg-elevated);
-      color: var(--text-muted);
-      border: 1px solid var(--border-subtle);
-    }
-    .crate-title {
-      font-size: 1.35rem;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      margin-bottom: 3px;
-    }
-    .crate-sub {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-    }
-
-    /* КАТЕГОРИИ И АРХИВ */
-    .cat-tabs {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      margin-bottom: 14px;
-      scrollbar-width: none;
-    }
-    .cat-tabs::-webkit-scrollbar { display: none; }
-    .cat-tab {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-muted);
-      padding: 8px 12px;
-      border-radius: 4px;
-      font-size: 0.76rem;
-      font-weight: 500;
-      white-space: nowrap;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-    .cat-tab.active {
-      background: var(--gold-soft);
-      color: var(--gold);
-      border-color: var(--gold);
-    }
-
-    /* КАРТОЧКА-СЕРТИФИКАТ */
-    .ticket {
-      position: relative;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 6px;
-      margin-bottom: 12px;
+    /* Деликатный новогодний снег на фоне */
+    .snow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
       overflow: hidden;
     }
-    .ticket.exhausted { opacity: 0.45; }
-    .ticket.active-card { border-color: var(--border-gold); }
-
-    .ticket::before {
-      content: '';
+    .snowflake {
       position: absolute;
-      left: 0; top: 0; bottom: 0;
-      width: 3px;
+      top: -10px;
+      background: #FFFFFF;
+      border-radius: 50%;
+      opacity: 0.22;
+      animation: fall linear infinite;
     }
-    .tier-classic::before { background: var(--tier-classic); }
-    .tier-priority::before { background: var(--tier-priority); }
-    .tier-black::before { background: var(--tier-black); }
+    @keyframes fall {
+      to { transform: translateY(105vh); }
+    }
 
-    .ticket-main { padding: 14px 16px 12px 18px; }
+    .app-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 480px;
+      margin: 0 auto;
+    }
 
-    .ticket-meta {
+    /* ШАПКА MINI APP */
+    .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
-      font-size: 0.68rem;
-      color: var(--text-muted);
+      margin-bottom: 20px;
+      padding: 4px 2px;
     }
-    .condition-badge {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      padding: 2px 7px;
-      border-radius: 2px;
-      color: var(--text-main);
-      letter-spacing: 0.04em;
-    }
-
-    .ticket-title {
-      font-size: 1.45rem;
-      font-weight: 700;
-      line-height: 1.15;
-      margin-bottom: 4px;
-      padding-right: 92px;
-    }
-    .ticket-tag {
-      font-size: 0.68rem;
-      letter-spacing: 0.08em;
+    .season-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
       color: var(--gold);
-      margin-bottom: 8px;
+      background: var(--gold-bg);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
     }
-    .ticket-rule {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      line-height: 1.4;
-      margin-bottom: 12px;
+    .app-title {
+      font-family: 'Manrope', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.1;
     }
-
-    /* ВЫБРАННОЕ УСЛОВИЕ ДЛЯ ДЖОКЕРА ИЛИ VIP */
-    .custom-note-box {
-      background: var(--bg-elevated);
-      border-left: 2px solid var(--gold);
-      padding: 8px 10px;
-      margin-bottom: 10px;
-      font-size: 0.8rem;
-      color: var(--text-main);
+    .counters-box {
+      display: flex;
+      gap: 8px;
     }
-    .custom-note-box span {
+    .counter-pill {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 8px 11px;
+      text-align: center;
+      min-width: 68px;
+    }
+    .counter-pill span {
       display: block;
-      font-size: 0.65rem;
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 1px;
+    }
+    .counter-pill strong {
+      font-family: 'Manrope', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
       color: var(--gold);
-      margin-bottom: 2px;
-      letter-spacing: 0.06em;
     }
 
-    /* ШКАЛА ЗАРЯДОВ */
-    .charge-bar { display: flex; gap: 5px; }
-    .charge-cell {
-      height: 4px;
-      flex: 1;
-      background: var(--bg-elevated);
-      border-radius: 1px;
+    /* ЗАГОЛОВКИ СЕКЦИЙ */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 0 2px;
     }
-    .charge-cell.filled { background: var(--gold); }
+    .section-title {
+      font-family: 'Manrope', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
 
-    /* ЛИНИЯ ПЕРФОРАЦИИ */
-    .control-line {
+    /* АКТИВНЫЕ ЖЕЛАНИЯ */
+    .active-section {
+      margin-bottom: 22px;
+      display: none;
+    }
+    .active-section .section-title {
+      color: var(--love-red);
+    }
+
+    /* ВЕРХНИЙ БЛОК: ДЖОКЕР И VIP */
+    .featured-section {
+      margin-bottom: 18px;
+    }
+    .featured-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .featured-card {
+      background: linear-gradient(155deg, #1B2532 0%, #151C25 100%);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
       position: relative;
+      overflow: hidden;
+    }
+    .featured-card.exhausted {
+      opacity: 0.45;
+      border-color: var(--border-soft);
+    }
+    .featured-badge {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--gold);
+      background: var(--gold-bg);
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    .featured-title {
+      font-family: 'Manrope', sans-serif;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+    .featured-rule {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.38;
+      margin-bottom: 14px;
+    }
+    .featured-bottom {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .featured-count {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .featured-count b {
+      color: var(--text-primary);
+    }
+
+    /* КАРТОЧКА БОНУСА */
+    .bonus-card {
+      background: linear-gradient(135deg, rgba(226, 85, 99, 0.16) 0%, rgba(232, 197, 124, 0.14) 100%);
+      border: 1px solid rgba(232, 197, 124, 0.35);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .bonus-card:active {
+      transform: scale(0.985);
+    }
+    .bonus-card.depleted {
+      background: var(--bg-secondary);
+      border-color: var(--border-soft);
+      cursor: default;
+    }
+    .bonus-card.depleted .bonus-info {
+      opacity: 0.55;
+    }
+    .bonus-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      color: #0D131A;
+      background: var(--gold);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .bonus-card.depleted .bonus-pill {
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+    }
+    .bonus-title {
+      font-family: 'Manrope', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .bonus-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .bonus-arrow {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--gold-bg);
+      color: var(--gold);
       display: flex;
       align-items: center;
       justify-content: center;
-      height: 16px;
-      margin: 0 12px;
+      font-size: 18px;
+      flex-shrink: 0;
     }
-    .control-line::before {
-      content: '';
-      position: absolute;
-      left: 0; right: 0; top: 50%;
-      border-top: 1px dashed #2C303B;
+    .bonus-card.depleted .bonus-arrow {
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
     }
-    .control-line span {
-      position: relative;
-      background: var(--bg-card);
-      padding: 0 8px;
-      font-size: 0.58rem;
-      letter-spacing: 0.18em;
-      color: #555966;
-    }
-    .notch-left, .notch-right {
-      position: absolute;
-      width: 12px;
-      height: 12px;
-      background: var(--bg-base);
-      border: 1px solid var(--border-subtle);
-      border-radius: 50%;
-      top: 50%;
-      transform: translateY(-50%);
-    }
-    .notch-left { left: -19px; }
-    .notch-right { right: -19px; }
 
-    /* КОРЕШОК КАРТОЧКИ */
-    .ticket-stub {
-      padding: 10px 16px 12px 18px;
+    /* СЕГМЕНТИРОВАННЫЕ ВКЛАДКИ (КАК В ТГ) */
+    .tabs-bar {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-secondary);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-soft);
+      margin-bottom: 14px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tabs-bar::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    /* ОБЫЧНЫЕ КАРТОЧКИ ПРИВИЛЕГИЙ */
+    .card {
+      position: relative;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .card.exhausted {
+      opacity: 0.45;
+    }
+    .card.active-item {
+      border-color: rgba(226, 85, 99, 0.45);
+      background: linear-gradient(180deg, #19222D 0%, #151E28 100%);
+    }
+
+    .card-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: rgba(0, 0, 0, 0.22);
+      margin-bottom: 8px;
       gap: 8px;
     }
-    .stub-count { font-size: 0.72rem; color: var(--text-muted); }
-    .stub-count b { color: var(--text-main); }
-    .stub-actions { display: flex; gap: 6px; }
-
-    .btn-swap {
-      background: transparent;
-      color: var(--text-muted);
-      border: 1px solid var(--border-subtle);
-      padding: 7px 10px;
-      border-radius: 3px;
-      font-size: 0.72rem;
-      cursor: pointer;
-    }
-    .btn-swap:active { border-color: var(--gold); color: var(--gold); }
-
-    .btn-use {
-      background: var(--gold);
-      color: #0B0C0E;
-      border: none;
-      padding: 7px 14px;
-      border-radius: 3px;
+    .card-tag {
+      font-size: 12px;
       font-weight: 600;
-      font-size: 0.74rem;
-      letter-spacing: 0.03em;
+      color: var(--gold);
+    }
+    .card-badge {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--bg-elevated);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .card-title {
+      font-family: 'Manrope', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 5px;
+    }
+    .card.active-item .card-title {
+      padding-right: 115px;
+    }
+    .card-rule {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    /* ВЫБРАННОЕ УСЛОВИЕ ДЛЯ ДЖОКЕРА И VIP */
+    .custom-detail {
+      background: var(--bg-elevated);
+      border-left: 3px solid var(--gold);
+      border-radius: 8px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-size: 13.5px;
+      color: var(--text-primary);
+    }
+    .custom-detail span {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--gold);
+      margin-bottom: 2px;
+    }
+
+    /* ИНДИКАТОР ОСТАТКА */
+    .progress-dots {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 14px;
+    }
+    .dot {
+      height: 4px;
+      flex: 1;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+    }
+    .dot.filled {
+      background: var(--gold);
+    }
+
+    /* НИЖНЯЯ ПАНЕЛЬ КАРТОЧКИ */
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-soft);
+      gap: 8px;
+    }
+    .count-text {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .count-text b {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+    .actions-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-soft);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
     }
-    .btn-use:disabled {
+    .btn-secondary:active {
+      opacity: 0.8;
+    }
+
+    .btn-primary {
+      background: var(--gold);
+      color: #0D131A;
+      border: none;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+    .btn-primary:disabled {
       background: var(--bg-elevated);
-      color: #555966;
+      color: var(--text-secondary);
       cursor: default;
     }
+    .btn-full {
+      width: 100%;
+      padding: 9px 12px;
+    }
 
-    /* ШТАМП */
-    .approved-stamp {
+    /* ШТАМП «С ОГРОМНОЙ ЛЮБОВЬЮ» */
+    .love-stamp {
       position: absolute;
       right: 14px;
-      top: 34px;
-      border: 2px solid var(--stamp-color);
-      color: var(--stamp-color);
-      padding: 3px 8px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      border-radius: 3px;
-      transform: rotate(-7deg);
-      background: rgba(11, 12, 14, 0.9);
+      top: 14px;
+      border: 1.5px solid var(--love-red);
+      background: rgba(21, 30, 40, 0.92);
+      color: var(--love-red);
+      padding: 5px 9px;
+      border-radius: 8px;
+      text-align: center;
+      transform: rotate(-5deg);
       pointer-events: none;
-      animation: stampSlam 0.25s ease-out;
+      box-shadow: 0 4px 12px rgba(226, 85, 99, 0.18);
+      animation: stampPop 0.25s cubic-bezier(0.2, 1.4, 0.4, 1);
     }
-    .approved-stamp.archived {
-      border-color: #5E6370;
-      color: #7D8392;
+    .love-stamp-main {
+      display: block;
+      font-family: 'Manrope', sans-serif;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      line-height: 1.15;
+    }
+    .love-stamp-time {
+      display: block;
+      font-size: 10px;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+    .love-stamp.archived {
+      border-color: rgba(150, 163, 179, 0.4);
+      color: var(--text-secondary);
+      box-shadow: none;
       animation: none;
     }
-    .approved-time {
-      display: block;
-      font-size: 0.55rem;
-      letter-spacing: 0.02em;
-      text-align: center;
-      margin-top: 1px;
-    }
 
-    @keyframes stampSlam {
-      0% { transform: rotate(-14deg) scale(2); opacity: 0; }
-      100% { transform: rotate(-7deg) scale(1); opacity: 1; }
+    @keyframes stampPop {
+      0% { transform: rotate(-10deg) scale(1.5); opacity: 0; }
+      100% { transform: rotate(-5deg) scale(1); opacity: 1; }
     }
 
     .empty-state {
       text-align: center;
-      padding: 34px 16px;
-      border: 1px dashed var(--border-subtle);
-      border-radius: 6px;
-      color: var(--text-muted);
-      font-size: 0.82rem;
+      padding: 36px 20px;
+      background: var(--bg-secondary);
+      border: 1px dashed var(--border-soft);
+      border-radius: var(--radius-lg);
+      color: var(--text-secondary);
+      font-size: 14px;
     }
 
-    /* МОДАЛЬНЫЕ ОКНА */
-    .modal-backdrop {
+    /* BOTTOM SHEET (МОДАЛЬНОЕ ОКНО В СТИЛЕ ТГ) */
+    .sheet-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.86);
+      background: rgba(5, 9, 14, 0.78);
+      backdrop-filter: blur(4px);
       display: none;
-      align-items: center;
+      align-items: flex-end;
       justify-content: center;
-      padding: 16px;
       z-index: 100;
     }
-    .modal-backdrop.open { display: flex; }
-
-    .modal-box {
-      width: 100%;
-      max-width: 400px;
-      max-height: 86vh;
-      overflow-y: auto;
-      background: var(--bg-card);
-      border: 1px solid var(--border-gold);
-      border-radius: 6px;
-      padding: 20px;
-    }
-    .modal-box h3 {
-      font-size: 1.5rem;
-      margin-bottom: 6px;
-      color: var(--text-main);
-    }
-    .modal-box p {
-      font-size: 0.83rem;
-      color: var(--text-muted);
-      margin-bottom: 14px;
-    }
-
-    /* ЭЛЕМЕНТЫ ВВОДА ДЛЯ ДЖОКЕРА И VIP */
-    .selector-list {
+    .sheet-backdrop.open {
       display: flex;
-      flex-direction: column;
-      gap: 6px;
+    }
+    .sheet-box {
+      width: 100%;
+      max-width: 480px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border-soft);
+      border-radius: 22px 22px 0 0;
+      padding: 12px 18px calc(24px + env(safe-area-inset-bottom));
+      animation: slideUp 0.22s ease-out;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .sheet-handle {
+      width: 36px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      margin: 0 auto 16px;
+    }
+    .sheet-box h3 {
+      font-family: 'Manrope', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .sheet-box p {
+      font-size: 14px;
+      color: var(--text-secondary);
       margin-bottom: 16px;
     }
-    .selector-item {
+
+    .option-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .option-btn {
       width: 100%;
       text-align: left;
       background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-main);
-      padding: 10px 12px;
-      border-radius: 4px;
-      font-size: 0.82rem;
+      border: 1px solid var(--border-soft);
+      color: var(--text-primary);
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
       cursor: pointer;
     }
-    .selector-item.selected {
+    .option-btn.selected {
       border-color: var(--gold);
-      background: var(--gold-soft);
+      background: var(--gold-bg);
       color: var(--gold);
+      font-weight: 600;
     }
 
-    .vip-textarea {
+    .vip-input {
       width: 100%;
-      min-height: 88px;
+      min-height: 96px;
       background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      border-radius: 4px;
-      padding: 10px 12px;
-      color: var(--text-main);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      color: var(--text-primary);
       font-family: 'Inter', sans-serif;
-      font-size: 0.85rem;
-      resize: vertical;
-      margin-bottom: 16px;
+      font-size: 15px;
+      resize: none;
+      margin-bottom: 18px;
       outline: none;
     }
-    .vip-textarea:focus { border-color: var(--gold); }
-
-    .modal-actions { display: flex; gap: 10px; }
-    .btn-modal-cancel {
-      flex: 1;
-      padding: 11px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-main);
-      border-radius: 4px;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-    .btn-modal-confirm {
-      flex: 1;
-      padding: 11px;
-      background: var(--gold);
-      border: none;
-      color: #0B0C0E;
-      border-radius: 4px;
-      font-weight: 600;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-    .btn-modal-confirm:disabled {
-      background: var(--bg-elevated);
-      color: #555966;
-      cursor: default;
+    .vip-input:focus {
+      border-color: var(--gold);
     }
 
-    /* СЛУЖЕБНЫЙ ПОДВАЛ ДЛЯ ТЕСТОВ */
+    .sheet-actions {
+      display: flex;
+      gap: 10px;
+    }
+    .sheet-actions button {
+      flex: 1;
+      padding: 13px;
+      font-size: 14px;
+      border-radius: var(--radius-md);
+    }
+
+    /* СЛУЖЕБНЫЙ ПОДВАЛ ДЛЯ ТЕСТИРОВАНИЯ */
     .dev-footer {
       margin-top: 28px;
       padding-top: 14px;
-      border-top: 1px solid var(--border-subtle);
+      border-top: 1px solid var(--border-soft);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.7rem;
-      color: #555966;
+      font-size: 12px;
+      color: var(--text-secondary);
     }
-    .btn-reset-demo {
+    .btn-reset {
       background: transparent;
-      border: 1px solid #2C303B;
-      color: var(--text-muted);
-      padding: 4px 9px;
-      border-radius: 3px;
-      font-size: 0.68rem;
+      border: 1px solid var(--border-soft);
+      color: var(--text-secondary);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
       cursor: pointer;
     }
   </style>
 </head>
 <body>
 
-  <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
-  <header class="top-hud">
-    <div>
-      <div class="season-badge mono" id="seasonBadge">2027 // BLACK</div>
-      <div class="brand-title serif" id="appTitle">PRIVILEGE CLUB</div>
-    </div>
-    <div class="hud-stats mono">
-      <div>ДОСТУПНО: <b id="totalRemaining">0</b></div>
-      <div>ОБМЕНОВ: <b id="swapsRemaining">0</b></div>
-    </div>
-  </header>
+  <div class="snow-layer" id="snowLayer"></div>
 
-  <!-- АКТИВНЫЕ КАРТЫ (ПОЯВЛЯЮТСЯ ПОСЛЕ АКТИВАЦИИ) -->
-  <section class="active-section" id="activeSection">
-    <div class="section-label mono">АКТИВИРОВАНО // К ИСПОЛНЕНИЮ</div>
-    <div id="activeList"></div>
-  </section>
+  <div class="app-wrap">
+    <!-- ШАПКА -->
+    <header class="header">
+      <div>
+        <div class="season-pill" id="seasonBadge">❄ Новый год 2027</div>
+        <h1 class="app-title" id="appTitle">Eternal Love</h1>
+      </div>
+      <div class="counters-box">
+        <div class="counter-pill">
+          <span>Доступно</span>
+          <strong id="totalRemaining">0</strong>
+        </div>
+        <div class="counter-pill">
+          <span>Обменов</span>
+          <strong id="swapsRemaining">0</strong>
+        </div>
+      </div>
+    </header>
 
-  <!-- ЕЖЕМЕСЯЧНЫЙ КОМПЛИМЕНТ -->
-  <div class="surprise-crate" id="surpriseCrate" onclick="openSurpriseModal()">
-    <div class="crate-top">
-      <span class="crate-tag mono" id="crateStatusTag">ДОСТУПНО В ЭТОМ МЕСЯЦЕ</span>
-      <span class="mono" style="font-size: 0.68rem; color: var(--text-muted);">BONUS SLOT</span>
+    <!-- АКТИВНЫЕ ЖЕЛАНИЯ -->
+    <section class="active-section" id="activeSection">
+      <div class="section-header">
+        <span class="section-title">Активировано сейчас</span>
+      </div>
+      <div id="activeList"></div>
+    </section>
+
+    <!-- ВЕРХНИЙ БЛОК: ДЖОКЕР И VIP -->
+    <section class="featured-section">
+      <div class="section-header">
+        <span class="section-title">Особые привилегии</span>
+      </div>
+      <div class="featured-grid" id="featuredGrid"></div>
+    </section>
+
+    <!-- БОНУС -->
+    <div class="bonus-card" id="bonusCard" onclick="openBonusModal()">
+      <div class="bonus-info">
+        <div class="bonus-pill" id="bonusStatusTag">Доступно в этом месяце</div>
+        <div class="bonus-title" id="bonusTitle">Бонус</div>
+        <div class="bonus-sub" id="bonusSub">Один сюрприз в дополнении к указанным ниже</div>
+      </div>
+      <div class="bonus-arrow" id="bonusArrow">✦</div>
     </div>
-    <div class="crate-title serif" id="crateTitle">КОМПЛИМЕНТ ОТ КЛУБА</div>
-    <div class="crate-sub" id="crateSub">1 закрытый розыгрыш дополнительного слота каждый месяц.</div>
+
+    <!-- ВКЛАДКИ КАТЕГОРИЙ -->
+    <nav class="tabs-bar" id="tabsBar"></nav>
+
+    <!-- СПИСОК КАРТОЧЕК -->
+    <main id="cardsContainer"></main>
+
+    <!-- ПОДВАЛ ДЛЯ ТЕСТА -->
+    <footer class="dev-footer">
+      <span>Eternal Love • 2027</span>
+      <button class="btn-reset" onclick="resetDemoState()">Сбросить тест</button>
+    </footer>
   </div>
 
-  <!-- НАВИГАЦИЯ ПО КАТЕГОРИЯМ -->
-  <nav class="cat-tabs" id="catTabs"></nav>
-
-  <!-- СПИСОК КАРТОЧЕК -->
-  <main id="cardsContainer"></main>
-
-  <!-- СЛУЖЕБНЫЙ ПОДВАЛ ДЛЯ ТЕСТИРОВАНИЯ -->
-  <footer class="dev-footer mono">
-    <span>PROTOTYPE // LOCAL MODE</span>
-    <button class="btn-reset-demo" onclick="resetDemoState()">Сбросить демо-состояние</button>
-  </footer>
-
-  <!-- УНИВЕРСАЛЬНОЕ МОДАЛЬНОЕ ОКНО -->
-  <div class="modal-backdrop" id="modalBackdrop">
-    <div class="modal-box" id="modalContent"></div>
+  <!-- BOTTOM SHEET МОДАЛКА -->
+  <div class="sheet-backdrop" id="sheetBackdrop" onclick="handleBackdropClick(event)">
+    <div class="sheet-box" id="sheetContent"></div>
   </div>
 
   <script>
@@ -566,10 +715,35 @@
     let currentTab = "ALL";
     let state = loadState();
 
-    // Инициализация Telegram WebApp (если открыто внутри ТГ)
-    if (window.Telegram && window.Telegram.WebApp) {
-      window.Telegram.WebApp.ready();
-      window.Telegram.WebApp.expand();
+    /* Интеграция с Telegram WebApp */
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.setHeaderColor) tg.setHeaderColor("#0D131A");
+      if (tg.setBackgroundColor) tg.setBackgroundColor("#0D131A");
+    }
+
+    function haptic(type) {
+      if (!tg || !tg.HapticFeedback) return;
+      if (type === "success") tg.HapticFeedback.notificationOccurred("success");
+      else tg.HapticFeedback.impactOccurred("light");
+    }
+
+    /* Лёгкий фоновый снег */
+    function initSnow() {
+      const layer = document.getElementById("snowLayer");
+      for (let i = 0; i < 22; i++) {
+        const flake = document.createElement("div");
+        flake.className = "snowflake";
+        const size = (Math.random() * 3 + 2).toFixed(1) + "px";
+        flake.style.width = size;
+        flake.style.height = size;
+        flake.style.left = Math.random() * 100 + "vw";
+        flake.style.animationDuration = (Math.random() * 10 + 10).toFixed(1) + "s";
+        flake.style.animationDelay = (-Math.random() * 15).toFixed(1) + "s";
+        layer.appendChild(flake);
+      }
     }
 
     function getDefaultState() {
@@ -579,7 +753,7 @@
         activePasses: [],
         archivePasses: [],
         swapsUsed: 0,
-        surpriseMonths: {}
+        bonusMonths: {}
       };
     }
 
@@ -598,7 +772,7 @@
     }
 
     function resetDemoState() {
-      if (confirm("Очистить все активации, историю и сбросить лимиты к исходным?")) {
+      if (confirm("Сбросить все активации и вернуть исходные лимиты?")) {
         state = getDefaultState();
         saveState();
       }
@@ -619,7 +793,7 @@
 
     function formatNow() {
       const d = new Date();
-      return d.toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit" }) + " " +
+      return d.toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit" }) + ", " +
              d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
     }
 
@@ -632,36 +806,18 @@
 
     function renderAll() {
       document.getElementById("appTitle").textContent = CFG.APP_TITLE;
-      document.getElementById("seasonBadge").textContent = CFG.SEASON_LABEL;
+      document.getElementById("seasonBadge").textContent = "❄ " + CFG.SEASON_LABEL;
 
-      // Подсчёт общих остатков
       let totalLeft = 0;
       CFG.CARDS.forEach(c => totalLeft += getCardStats(c).left);
       document.getElementById("totalRemaining").textContent = totalLeft;
       document.getElementById("swapsRemaining").textContent = Math.max(0, CFG.SWAP_LIMIT - state.swapsUsed);
 
-      renderSurprise();
       renderActivePasses();
+      renderFeaturedCards();
+      renderBonus();
       renderTabs();
-      renderCards();
-    }
-
-    function renderSurprise() {
-      const crate = document.getElementById("surpriseCrate");
-      const tag = document.getElementById("crateStatusTag");
-      document.getElementById("crateTitle").textContent = CFG.SURPRISE.title;
-      document.getElementById("crateSub").textContent = CFG.SURPRISE.subtitle;
-
-      const usedThisMonth = Boolean(state.surpriseMonths[getCurrentMonthKey()]);
-      if (usedThisMonth) {
-        crate.classList.add("depleted");
-        tag.className = "crate-tag empty mono";
-        tag.textContent = "ИСПОЛЬЗОВАНО В ЭТОМ МЕСЯЦЕ";
-      } else {
-        crate.classList.remove("depleted");
-        tag.className = "crate-tag mono";
-        tag.textContent = "ДОСТУПНО В ЭТОМ МЕСЯЦЕ";
-      }
+      renderRegularCards();
     }
 
     function renderActivePasses() {
@@ -675,115 +831,145 @@
 
       section.style.display = "block";
       list.innerHTML = state.activePasses.map(item => `
-        <div class="ticket active-card tier-${item.tier || 'black'}">
-          <div class="approved-stamp mono">
-            APPROVED
-            <span class="approved-time">${escapeHtml(item.activatedAt)}</span>
+        <div class="card active-item">
+          <div class="love-stamp">
+            <span class="love-stamp-main">С огромной любовью</span>
+            <span class="love-stamp-time">${escapeHtml(item.activatedAt)}</span>
           </div>
-          <div class="ticket-main">
-            <div class="ticket-meta mono">
-              <span>${escapeHtml(item.code)} // АКТИВНЫЙ СЛОТ</span>
+          <div class="card-top">
+            <span class="card-tag">${escapeHtml(item.tag)}</span>
+          </div>
+          <div class="card-title">${escapeHtml(item.title)}</div>
+          ${item.customDetail ? `
+            <div class="custom-detail">
+              <span>${escapeHtml(item.customLabel || "Детали")}</span>
+              ${escapeHtml(item.customDetail)}
             </div>
-            <div class="ticket-title serif">${escapeHtml(item.title)}</div>
-            <div class="ticket-tag mono">${escapeHtml(item.tag)}</div>
-            ${item.customDetail ? `
-              <div class="custom-note-box">
-                <span class="mono">${escapeHtml(item.customLabel || "ДЕТАЛИ ЗАПРОСА")}</span>
-                ${escapeHtml(item.customDetail)}
-              </div>
-            ` : ""}
-          </div>
-          <div class="ticket-stub">
-            <span class="stub-count mono">Статус: <b>В работе</b></span>
-            <button class="btn-use" onclick="archivePass('${item.uid}')">Отметить выполненным</button>
+          ` : `<div class="card-rule" style="margin-bottom: 12px;">${escapeHtml(item.rule || "")}</div>`}
+          <div class="card-footer">
+            <span class="count-text">Ждёт исполнения</span>
+            <button class="btn-primary" onclick="archivePass('${item.uid}')">Готово</button>
           </div>
         </div>
       `).join("");
     }
 
+    function renderFeaturedCards() {
+      const grid = document.getElementById("featuredGrid");
+      const featured = CFG.CARDS.filter(c => c.featured);
+
+      grid.innerHTML = featured.map(card => {
+        const { total, left } = getCardStats(card);
+        return `
+          <div class="featured-card ${left === 0 ? "exhausted" : ""}">
+            <div>
+              <span class="featured-badge">${escapeHtml(card.badge)}</span>
+              <div class="featured-title">${escapeHtml(card.title)}</div>
+              <div class="featured-rule">${escapeHtml(card.rule)}</div>
+            </div>
+            <div class="featured-bottom">
+              <div class="featured-count">Осталось: <b>${left} из ${total}</b></div>
+              <button class="btn-primary btn-full" ${left === 0 ? "disabled" : ""} onclick="openActivateModal('${card.id}')">
+                ${left === 0 ? "Использовано" : "Активировать"}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderBonus() {
+      const card = document.getElementById("bonusCard");
+      const tag = document.getElementById("bonusStatusTag");
+      const arrow = document.getElementById("bonusArrow");
+      document.getElementById("bonusTitle").textContent = CFG.SURPRISE.title;
+      document.getElementById("bonusSub").textContent = CFG.SURPRISE.subtitle;
+
+      const usedThisMonth = Boolean(state.bonusMonths[getCurrentMonthKey()]);
+      if (usedThisMonth) {
+        card.classList.add("depleted");
+        tag.textContent = "Получено в этом месяце";
+        arrow.textContent = "✓";
+      } else {
+        card.classList.remove("depleted");
+        tag.textContent = "Доступно в этом месяце";
+        arrow.textContent = "✦";
+      }
+    }
+
     function renderTabs() {
-      const tabsEl = document.getElementById("catTabs");
+      const tabsEl = document.getElementById("tabsBar");
       const allTabs = [
         ...CFG.CATEGORIES,
         { id: "ARCHIVE", label: `Архив (${state.archivePasses.length})` }
       ];
 
       tabsEl.innerHTML = allTabs.map(t => `
-        <button class="cat-tab ${currentTab === t.id ? "active" : ""}" onclick="switchTab('${t.id}')">
+        <button class="tab-btn ${currentTab === t.id ? "active" : ""}" onclick="switchTab('${t.id}')">
           ${escapeHtml(t.label)}
         </button>
       `).join("");
     }
 
     function switchTab(tabId) {
+      haptic("light");
       currentTab = tabId;
       renderTabs();
-      renderCards();
+      renderRegularCards();
     }
 
-    function renderCards() {
+    function renderRegularCards() {
       const container = document.getElementById("cardsContainer");
 
       if (currentTab === "ARCHIVE") {
         if (!state.archivePasses.length) {
-          container.innerHTML = `<div class="empty-state">Архив пока пуст. Здесь будут сохраняться исполненные привилегии.</div>`;
+          container.innerHTML = `<div class="empty-state">Архив пока пуст. Здесь сохранятся все исполненные желания.</div>`;
           return;
         }
         container.innerHTML = state.archivePasses.map(item => `
-          <div class="ticket tier-${item.tier || 'classic'}" style="opacity: 0.72;">
-            <div class="approved-stamp archived mono">
-              USED
-              <span class="approved-time">${escapeHtml(item.activatedAt)}</span>
+          <div class="card" style="opacity: 0.78;">
+            <div class="love-stamp archived">
+              <span class="love-stamp-main">Исполнено с любовью</span>
+              <span class="love-stamp-time">${escapeHtml(item.activatedAt)}</span>
             </div>
-            <div class="ticket-main">
-              <div class="ticket-meta mono"><span>${escapeHtml(item.code)}</span></div>
-              <div class="ticket-title serif">${escapeHtml(item.title)}</div>
-              <div class="ticket-tag mono">${escapeHtml(item.tag)}</div>
-              ${item.customDetail ? `
-                <div class="custom-note-box">
-                  <span class="mono">${escapeHtml(item.customLabel || "ЗАПРОС")}</span>
-                  ${escapeHtml(item.customDetail)}
-                </div>
-              ` : ""}
+            <div class="card-top">
+              <span class="card-tag">${escapeHtml(item.tag)}</span>
             </div>
+            <div class="card-title" style="padding-right: 115px;">${escapeHtml(item.title)}</div>
+            ${item.customDetail ? `
+              <div class="custom-detail" style="margin-bottom: 0;">
+                <span>${escapeHtml(item.customLabel || "Детали")}</span>
+                ${escapeHtml(item.customDetail)}
+              </div>
+            ` : `<div class="card-rule" style="margin-bottom: 0;">${escapeHtml(item.rule || "")}</div>`}
           </div>
         `).join("");
         return;
       }
 
-      const filtered = CFG.CARDS.filter(c => currentTab === "ALL" || c.cat === currentTab);
+      const regular = CFG.CARDS.filter(c => !c.featured && (currentTab === "ALL" || c.cat === currentTab));
       const canSwapGlobal = state.swapsUsed < CFG.SWAP_LIMIT;
 
-      container.innerHTML = filtered.map(card => {
+      container.innerHTML = regular.map(card => {
         const { total, left } = getCardStats(card);
-        const cells = Array.from({ length: total }, (_, i) =>
-          `<div class="charge-cell ${i < left ? "filled" : ""}"></div>`
+        const dots = Array.from({ length: total }, (_, i) =>
+          `<div class="dot ${i < left ? "filled" : ""}"></div>`
         ).join("");
 
         return `
-          <div class="ticket tier-${card.tier} ${left === 0 ? "exhausted" : ""}">
-            <div class="ticket-main">
-              <div class="ticket-meta mono">
-                <span>${escapeHtml(card.code)}</span>
-                <span class="condition-badge">${escapeHtml(card.badge)}</span>
-              </div>
-              <div class="ticket-title serif">${escapeHtml(card.title)}</div>
-              <div class="ticket-tag mono">${escapeHtml(card.tag)}</div>
-              <div class="ticket-rule">${escapeHtml(card.rule)}</div>
-              <div class="charge-bar">${cells}</div>
+          <div class="card ${left === 0 ? "exhausted" : ""}">
+            <div class="card-top">
+              <span class="card-tag">${escapeHtml(card.tag)}</span>
+              <span class="card-badge">${escapeHtml(card.badge)}</span>
             </div>
-
-            <div class="control-line">
-              <div class="notch-left"></div>
-              <span class="mono">CONTROL LINE</span>
-              <div class="notch-right"></div>
-            </div>
-
-            <div class="ticket-stub">
-              <div class="stub-count mono">Осталось: <b>${left} из ${total}</b></div>
-              <div class="stub-actions">
-                ${left > 0 && canSwapGlobal ? `<button class="btn-swap" onclick="openSwapModal('${card.id}')">Обмен</button>` : ""}
-                <button class="btn-use" ${left === 0 ? "disabled" : ""} onclick="openActivateModal('${card.id}')">
+            <div class="card-title">${escapeHtml(card.title)}</div>
+            <div class="card-rule">${escapeHtml(card.rule)}</div>
+            <div class="progress-dots">${dots}</div>
+            <div class="card-footer">
+              <div class="count-text">Осталось: <b>${left} из ${total}</b></div>
+              <div class="actions-row">
+                ${left > 0 && canSwapGlobal ? `<button class="btn-secondary" onclick="openSwapModal('${card.id}')">Обмен</button>` : ""}
+                <button class="btn-primary" ${left === 0 ? "disabled" : ""} onclick="openActivateModal('${card.id}')">
                   ${left === 0 ? "Исчерпано" : "Активировать"}
                 </button>
               </div>
@@ -793,60 +979,65 @@
       }).join("");
     }
 
-    /* МОДАЛКА АКТИВАЦИИ (ОБЫЧНАЯ / ДЖОКЕР / VIP) */
+    /* МОДАЛКА АКТИВАЦИИ */
     let selectedJokerOption = null;
 
     function openActivateModal(cardId) {
       const card = CFG.CARDS.find(c => c.id === cardId);
       if (!card || getCardStats(card).left <= 0) return;
 
+      haptic("light");
       selectedJokerOption = null;
-      const modal = document.getElementById("modalContent");
+      const sheet = document.getElementById("sheetContent");
 
       if (card.type === "joker") {
         const options = CFG.CARDS.filter(c => c.type === "standard");
-        modal.innerHTML = `
-          <h3 class="serif">${escapeHtml(card.title)}</h3>
-          <p>Выбери любую привилегию из каталога, которую хочешь активировать этим Джокером:</p>
-          <div class="selector-list" id="jokerOptionsList">
+        sheet.innerHTML = `
+          <div class="sheet-handle"></div>
+          <h3>Джокер</h3>
+          <p>Выбери любую привилегию из списка, которую хочешь активировать сейчас:</p>
+          <div class="option-list" id="jokerOptionsList">
             ${options.map(opt => `
-              <button type="button" class="selector-item" onclick="selectJokerOption(this, '${escapeHtml(opt.title)}')">
+              <button type="button" class="option-btn" onclick="selectJokerOption(this, '${escapeHtml(opt.title)}')">
                 ${escapeHtml(opt.title)}
               </button>
             `).join("")}
           </div>
-          <div class="modal-actions">
-            <button class="btn-modal-cancel" onclick="closeModal()">Отмена</button>
-            <button class="btn-modal-confirm" id="confirmActivateBtn" disabled onclick="confirmActivation('${card.id}')">Подтвердить</button>
+          <div class="sheet-actions">
+            <button class="btn-secondary" onclick="closeSheet()">Отмена</button>
+            <button class="btn-primary" id="confirmActivateBtn" disabled onclick="confirmActivation('${card.id}')">Активировать</button>
           </div>
         `;
       } else if (card.type === "vip") {
-        modal.innerHTML = `
-          <h3 class="serif">${escapeHtml(card.title)}</h3>
-          <p>Сформулируй свой запрос. Он зафиксируется на карте после подтверждения:</p>
-          <textarea class="vip-textarea" id="vipCustomInput" placeholder="Например: ужин в стейк-хаусе в пятницу или поездка за город на выходные..." oninput="validateVipInput()"></textarea>
-          <div class="modal-actions">
-            <button class="btn-modal-cancel" onclick="closeModal()">Отмена</button>
-            <button class="btn-modal-confirm" id="confirmActivateBtn" disabled onclick="confirmActivation('${card.id}')">Активировать VIP</button>
+        sheet.innerHTML = `
+          <div class="sheet-handle"></div>
+          <h3>VIP-желание</h3>
+          <p>Напиши любое адекватное желание — оно сразу появится в активных карточках:</p>
+          <textarea class="vip-input" id="vipCustomInput" placeholder="Например: поездка за город в субботу или ужин в любимом ресторане..." oninput="validateVipInput()"></textarea>
+          <div class="sheet-actions">
+            <button class="btn-secondary" onclick="closeSheet()">Отмена</button>
+            <button class="btn-primary" id="confirmActivateBtn" disabled onclick="confirmActivation('${card.id}')">Активировать</button>
           </div>
         `;
       } else {
-        modal.innerHTML = `
-          <h3 class="serif">Активировать привилегию?</h3>
-          <p><b>${escapeHtml(card.title)}</b> — ${escapeHtml(card.rule)}</p>
-          <div class="modal-actions">
-            <button class="btn-modal-cancel" onclick="closeModal()">Отмена</button>
-            <button class="btn-modal-confirm" onclick="confirmActivation('${card.id}')">Подтвердить</button>
+        sheet.innerHTML = `
+          <div class="sheet-handle"></div>
+          <h3>${escapeHtml(card.title)}</h3>
+          <p>${escapeHtml(card.rule)}</p>
+          <div class="sheet-actions">
+            <button class="btn-secondary" onclick="closeSheet()">Отмена</button>
+            <button class="btn-primary" onclick="confirmActivation('${card.id}')">Активировать</button>
           </div>
         `;
       }
 
-      document.getElementById("modalBackdrop").classList.add("open");
+      document.getElementById("sheetBackdrop").classList.add("open");
     }
 
     function selectJokerOption(btn, title) {
+      haptic("light");
       selectedJokerOption = title;
-      document.querySelectorAll("#jokerOptionsList .selector-item").forEach(el => el.classList.remove("selected"));
+      document.querySelectorAll("#jokerOptionsList .option-btn").forEach(el => el.classList.remove("selected"));
       btn.classList.add("selected");
       document.getElementById("confirmActivateBtn").disabled = false;
     }
@@ -865,113 +1056,124 @@
 
       if (card.type === "joker") {
         if (!selectedJokerOption) return;
-        customLabel = "ВЫБРАНО ПО ДЖОКЕРУ";
+        customLabel = "Выбрано по Джокеру";
         customDetail = selectedJokerOption;
       } else if (card.type === "vip") {
         const input = document.getElementById("vipCustomInput");
         customDetail = input ? input.value.trim() : "";
         if (!customDetail) return;
-        customLabel = "ИНДИВИДУАЛЬНЫЙ ЗАПРОС";
+        customLabel = "Твоё желание";
       }
 
+      haptic("success");
       state.usedCounts[card.id] = (state.usedCounts[card.id] || 0) + 1;
       state.activePasses.unshift({
         uid: String(Date.now()),
         cardId: card.id,
-        code: card.code,
-        tier: card.tier,
         title: card.title,
         tag: card.tag,
+        rule: card.rule,
         customLabel,
         customDetail,
         activatedAt: formatNow()
       });
 
-      closeModal();
+      closeSheet();
       saveState();
     }
 
     function archivePass(uid) {
       const idx = state.activePasses.findIndex(p => p.uid === uid);
       if (idx === -1) return;
+      haptic("success");
       const [done] = state.activePasses.splice(idx, 1);
       state.archivePasses.unshift(done);
       saveState();
     }
 
-    /* ОБМЕН (ТРЕЙД-ИН) */
+    /* ОБМЕН */
     let selectedSwapTarget = null;
 
     function openSwapModal(sourceId) {
+      haptic("light");
       const source = CFG.CARDS.find(c => c.id === sourceId);
       const targets = CFG.CARDS.filter(c => c.id !== sourceId && c.type !== "vip");
       selectedSwapTarget = null;
 
-      document.getElementById("modalContent").innerHTML = `
-        <h3 class="serif">Обмен привилегии</h3>
-        <p>Списать 1 слот <b>«${escapeHtml(source.title)}»</b> и добавить +1 слот к другой карте (осталось обменов: ${CFG.SWAP_LIMIT - state.swapsUsed}):</p>
-        <div class="selector-list" id="swapTargetList">
+      document.getElementById("sheetContent").innerHTML = `
+        <div class="sheet-handle"></div>
+        <h3>Обмен желания</h3>
+        <p>Обменять 1 использование <b>«${escapeHtml(source.title)}»</b> на +1 к другой привилегии (осталось обменов: ${CFG.SWAP_LIMIT - state.swapsUsed}):</p>
+        <div class="option-list" id="swapTargetList">
           ${targets.map(t => `
-            <button type="button" class="selector-item" onclick="selectSwapTarget(this, '${t.id}')">
+            <button type="button" class="option-btn" onclick="selectSwapTarget(this, '${t.id}')">
               +1 ${escapeHtml(t.title)}
             </button>
           `).join("")}
         </div>
-        <div class="modal-actions">
-          <button class="btn-modal-cancel" onclick="closeModal()">Отмена</button>
-          <button class="btn-modal-confirm" id="confirmSwapBtn" disabled onclick="confirmSwap('${source.id}')">Обменять</button>
+        <div class="sheet-actions">
+          <button class="btn-secondary" onclick="closeSheet()">Отмена</button>
+          <button class="btn-primary" id="confirmSwapBtn" disabled onclick="confirmSwap('${source.id}')">Обменять</button>
         </div>
       `;
-      document.getElementById("modalBackdrop").classList.add("open");
+      document.getElementById("sheetBackdrop").classList.add("open");
     }
 
     function selectSwapTarget(btn, targetId) {
+      haptic("light");
       selectedSwapTarget = targetId;
-      document.querySelectorAll("#swapTargetList .selector-item").forEach(el => el.classList.remove("selected"));
+      document.querySelectorAll("#swapTargetList .option-btn").forEach(el => el.classList.remove("selected"));
       btn.classList.add("selected");
       document.getElementById("confirmSwapBtn").disabled = false;
     }
 
     function confirmSwap(sourceId) {
       if (!selectedSwapTarget) return;
+      haptic("success");
       state.usedCounts[sourceId] = (state.usedCounts[sourceId] || 0) + 1;
       state.bonusLimits[selectedSwapTarget] = (state.bonusLimits[selectedSwapTarget] || 0) + 1;
       state.swapsUsed += 1;
-      closeModal();
+      closeSheet();
       saveState();
     }
 
-    /* ЕЖЕМЕСЯЧНЫЙ СЮРПРИЗ */
-    function openSurpriseModal() {
+    /* ЕЖЕМЕСЯЧНЫЙ БОНУС */
+    function openBonusModal() {
       const monthKey = getCurrentMonthKey();
-      if (state.surpriseMonths[monthKey]) return;
+      if (state.bonusMonths[monthKey]) return;
 
+      haptic("success");
       const pool = CFG.CARDS.filter(c => c.type === "standard");
       const won = pool[Math.floor(Math.random() * pool.length)];
 
-      state.surpriseMonths[monthKey] = won.id;
+      state.bonusMonths[monthKey] = won.id;
       state.bonusLimits[won.id] = (state.bonusLimits[won.id] || 0) + 1;
       saveState();
 
-      document.getElementById("modalContent").innerHTML = `
-        <h3 class="serif">Комплимент начислен</h3>
-        <p>В этом месяце клуб добавил <b>+1 дополнительный слот</b> к привилегии:</p>
-        <div class="custom-note-box" style="margin-bottom: 18px;">
-          <span class="mono">${escapeHtml(won.code)}</span>
+      document.getElementById("sheetContent").innerHTML = `
+        <div class="sheet-handle"></div>
+        <h3>Бонус получен</h3>
+        <p>В этом месяце к твоему списку добавилось <b>+1 дополнительное использование</b>:</p>
+        <div class="custom-detail" style="margin-bottom: 18px;">
+          <span>Сюрприз месяца</span>
           <b>${escapeHtml(won.title)}</b>
         </div>
-        <div class="modal-actions">
-          <button class="btn-modal-confirm" onclick="closeModal()">Отлично</button>
+        <div class="sheet-actions">
+          <button class="btn-primary" onclick="closeSheet()">Забрать</button>
         </div>
       `;
-      document.getElementById("modalBackdrop").classList.add("open");
+      document.getElementById("sheetBackdrop").classList.add("open");
     }
 
-    function closeModal() {
-      document.getElementById("modalBackdrop").classList.remove("open");
+    function closeSheet() {
+      document.getElementById("sheetBackdrop").classList.remove("open");
     }
 
-    // Старт
+    function handleBackdropClick(e) {
+      if (e.target.id === "sheetBackdrop") closeSheet();
+    }
+
+    initSnow();
     renderAll();
   </script>
 </body>
