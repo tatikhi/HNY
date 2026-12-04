@@ -8,23 +8,27 @@
   <script src="./config.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-base: #0D131A;
-      --bg-secondary: #151E28;
-      --bg-elevated: #1D2835;
-      --border-soft: rgba(255, 255, 255, 0.08);
-      --border-gold: rgba(232, 197, 124, 0.35);
-      --text-primary: #F5F7FA;
-      --text-secondary: #96A3B3;
-      --gold: #E8C57C;
-      --gold-bg: rgba(232, 197, 124, 0.13);
-      --love-red: #E25563;
-      --love-bg: rgba(226, 85, 99, 0.14);
-      --radius-lg: 18px;
-      --radius-md: 14px;
-      --radius-sm: 10px;
+      /* Палитра: Морозный сапфир (чистая архитектурная гамма) */
+      --bg-base: #060B16;
+      --bg-surface: #0C1526;
+      --bg-elevated: #132038;
+      --border-hairline: rgba(125, 211, 252, 0.13);
+      --border-strong: rgba(125, 211, 252, 0.32);
+      --text-primary: #F1F6FC;
+      --text-secondary: #8397B5;
+      --ice: #7DD3FC;
+      --ice-bright: #BAE6FD;
+      --ice-tint: rgba(125, 211, 252, 0.10);
+      --love: #FB7185;
+      --love-tint: rgba(251, 113, 133, 0.12);
+
+      /* Строгие архитектурные радиусы */
+      --r-card: 6px;
+      --r-btn: 4px;
+      --r-tag: 2px;
     }
 
     * {
@@ -36,18 +40,21 @@
 
     body {
       background-color: var(--bg-base);
-      background-image:
-        radial-gradient(circle at 85% 0%, rgba(232, 197, 124, 0.10) 0%, transparent 45%),
-        radial-gradient(circle at 10% 15%, rgba(226, 85, 99, 0.08) 0%, transparent 40%);
       color: var(--text-primary);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       min-height: 100vh;
-      padding: 16px 16px calc(36px + env(safe-area-inset-bottom));
+      padding: 16px 16px calc(40px + env(safe-area-inset-bottom));
       line-height: 1.45;
       overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* Деликатный новогодний снег поверх интерфейса */
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Кристальный снег поверх интерфейса */
     .snow-layer {
       position: fixed;
       inset: 0;
@@ -57,16 +64,16 @@
     }
     .snowflake {
       position: absolute;
-      top: -12px;
-      background: #FFFFFF;
+      top: -10px;
+      background: #E0F2FE;
       border-radius: 50%;
-      box-shadow: 0 0 6px rgba(255, 255, 255, 0.55);
+      box-shadow: 0 0 5px rgba(125, 211, 252, 0.5);
       animation: fall linear infinite;
     }
     @keyframes fall {
       0% { transform: translate3d(0, -10px, 0); }
-      50% { transform: translate3d(12px, 52vh, 0); }
-      100% { transform: translate3d(-8px, 105vh, 0); }
+      50% { transform: translate3d(10px, 52vh, 0); }
+      100% { transform: translate3d(-6px, 105vh, 0); }
     }
 
     .app-wrap {
@@ -76,112 +83,116 @@
       margin: 0 auto;
     }
 
-    /* ШАПКА MINI APP */
+    /* ШАПКА В СТИЛЕ EDITORIAL MASTHEAD */
     .header {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-end;
+      padding-bottom: 16px;
       margin-bottom: 18px;
-      padding: 4px 2px;
+      border-bottom: 1px solid var(--border-hairline);
     }
-    .season-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
+    .season-label {
+      display: inline-block;
+      font-size: 10px;
       font-weight: 600;
-      color: var(--gold);
-      background: var(--gold-bg);
-      padding: 4px 10px;
-      border-radius: 999px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ice);
       margin-bottom: 6px;
     }
     .app-title {
       font-family: 'Manrope', sans-serif;
       font-size: 28px;
       font-weight: 800;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.03em;
       color: var(--text-primary);
-      line-height: 1.1;
-    }
-    .counters-box {
-      display: flex;
-      gap: 8px;
-    }
-    .counter-pill {
-      background: var(--bg-secondary);
-      border: 1px solid var(--border-soft);
-      border-radius: 12px;
-      padding: 8px 11px;
-      text-align: center;
-      min-width: 68px;
-    }
-    .counter-pill span {
-      display: block;
-      font-size: 11px;
-      color: var(--text-secondary);
-      margin-bottom: 1px;
-    }
-    .counter-pill strong {
-      font-family: 'Manrope', sans-serif;
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--gold);
+      line-height: 1;
     }
 
-    /* ПАНЕЛЬ ТЕСТИРОВАНИЯ (ВИДНА ТОЛЬКО ТВОЕМУ TELEGRAM ID) */
+    /* ЕДИНЫЙ БЛОК СЧЁТЧИКОВ С РАЗДЕЛИТЕЛЕМ */
+    .counters-strip {
+      display: flex;
+      align-items: center;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--r-btn);
+      padding: 6px 0;
+    }
+    .counter-cell {
+      padding: 2px 12px;
+      text-align: right;
+    }
+    .counter-cell:first-child {
+      border-right: 1px solid var(--border-hairline);
+    }
+    .counter-cell span {
+      display: block;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+    }
+    .counter-cell strong {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ice-bright);
+    }
+
+    /* ПАНЕЛЬ ТЕСТИРОВАНИЯ (ВИДНА ТОЛЬКО ТЕБЕ) */
     .admin-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: rgba(232, 197, 124, 0.12);
-      border: 1px solid rgba(232, 197, 124, 0.35);
-      border-radius: 12px;
+      background: var(--ice-tint);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-btn);
       padding: 8px 12px;
       margin-bottom: 18px;
       font-size: 12px;
-      color: var(--gold);
+      color: var(--ice-bright);
     }
     .btn-reset {
-      background: rgba(232, 197, 124, 0.18);
-      border: 1px solid rgba(232, 197, 124, 0.4);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
       color: var(--text-primary);
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: var(--r-tag);
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
     }
 
-    /* ЗАГОЛОВКИ СЕКЦИЙ */
+    /* ЗАГОЛОВКИ РАЗДЕЛОВ */
     .section-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       margin-bottom: 10px;
-      padding: 0 2px;
     }
     .section-title {
-      font-family: 'Manrope', sans-serif;
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      color: var(--text-secondary);
     }
 
     /* АКТИВНЫЕ ЖЕЛАНИЯ */
     .active-section {
-      margin-bottom: 22px;
+      margin-bottom: 24px;
       display: none;
     }
     .active-section .section-title {
-      color: var(--love-red);
+      color: var(--love);
     }
 
     /* ВЕРХНИЙ БЛОК: ДЖОКЕР И VIP */
     .featured-section {
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .featured-grid {
       display: grid;
@@ -189,77 +200,85 @@
       gap: 10px;
     }
     .featured-card {
-      background: linear-gradient(155deg, #1B2532 0%, #151C25 100%);
-      border: 1px solid var(--border-gold);
-      border-radius: var(--radius-lg);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      border-radius: var(--r-card);
       padding: 14px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      position: relative;
-      overflow: hidden;
     }
     .featured-card.exhausted {
       opacity: 0.45;
-      border-color: var(--border-soft);
+      border-color: var(--border-hairline);
     }
     .featured-badge {
       display: inline-block;
       align-self: flex-start;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 600;
-      color: var(--gold);
-      background: var(--gold-bg);
-      padding: 3px 8px;
-      border-radius: 6px;
-      margin-bottom: 8px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ice);
+      background: var(--ice-tint);
+      border: 1px solid rgba(125, 211, 252, 0.22);
+      padding: 2px 6px;
+      border-radius: var(--r-tag);
+      margin-bottom: 10px;
     }
     .featured-title {
       font-family: 'Manrope', sans-serif;
       font-size: 19px;
       font-weight: 800;
+      letter-spacing: -0.02em;
       color: var(--text-primary);
-      margin-bottom: 4px;
+      margin-bottom: 5px;
     }
     .featured-rule {
       font-size: 12.5px;
       color: var(--text-secondary);
-      line-height: 1.38;
+      line-height: 1.4;
       margin-bottom: 14px;
     }
     .featured-bottom {
       display: flex;
       flex-direction: column;
       gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-hairline);
     }
     .featured-count {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--text-secondary);
     }
     .featured-count b {
       color: var(--text-primary);
+      font-weight: 600;
     }
 
     /* КАРТОЧКА БОНУСА */
     .bonus-card {
-      background: linear-gradient(135deg, rgba(226, 85, 99, 0.16) 0%, rgba(232, 197, 124, 0.14) 100%);
-      border: 1px solid rgba(232, 197, 124, 0.35);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      margin-bottom: 20px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--ice);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      border-radius: var(--r-card);
+      padding: 14px 16px;
+      margin-bottom: 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       cursor: pointer;
-      transition: transform 0.15s ease;
+      transition: background-color 0.15s ease;
     }
     .bonus-card:active {
-      transform: scale(0.985);
+      background: var(--bg-elevated);
     }
     .bonus-card.depleted {
-      background: var(--bg-secondary);
-      border-color: var(--border-soft);
+      border-color: var(--border-hairline);
+      border-left-color: var(--text-secondary);
       cursor: default;
     }
     .bonus-card.depleted .bonus-info {
@@ -267,53 +286,53 @@
     }
     .bonus-pill {
       display: inline-block;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 600;
-      color: #0D131A;
-      background: var(--gold);
-      padding: 3px 9px;
-      border-radius: 999px;
-      margin-bottom: 6px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ice);
+      margin-bottom: 4px;
     }
     .bonus-card.depleted .bonus-pill {
-      background: var(--bg-elevated);
       color: var(--text-secondary);
     }
     .bonus-title {
       font-family: 'Manrope', sans-serif;
-      font-size: 18px;
-      font-weight: 700;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
       margin-bottom: 2px;
     }
     .bonus-sub {
       font-size: 13px;
       color: var(--text-secondary);
     }
-    .bonus-arrow {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: var(--gold-bg);
-      color: var(--gold);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 18px;
+    .bonus-action-box {
+      padding: 6px 10px;
+      border-radius: var(--r-btn);
+      background: var(--ice-tint);
+      border: 1px solid var(--border-strong);
+      color: var(--ice-bright);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
       flex-shrink: 0;
     }
-    .bonus-card.depleted .bonus-arrow {
-      background: var(--bg-elevated);
+    .bonus-card.depleted .bonus-action-box {
+      background: transparent;
+      border-color: var(--border-hairline);
       color: var(--text-secondary);
     }
 
-    /* СЕГМЕНТИРОВАННЫЕ ВКЛАДКИ (КАК В ТГ) */
+    /* СЕГМЕНТИРОВАННЫЕ ВКЛАДКИ */
     .tabs-bar {
       display: flex;
-      gap: 6px;
-      background: var(--bg-secondary);
+      gap: 4px;
+      background: var(--bg-surface);
       padding: 4px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-soft);
+      border-radius: var(--r-card);
+      border: 1px solid var(--border-hairline);
       margin-bottom: 14px;
       overflow-x: auto;
       scrollbar-width: none;
@@ -322,39 +341,39 @@
     .tab-btn {
       flex: 1;
       background: transparent;
-      border: none;
+      border: 1px solid transparent;
       color: var(--text-secondary);
       font-family: 'Inter', sans-serif;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
-      padding: 8px 10px;
-      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      border-radius: var(--r-btn);
       white-space: nowrap;
       cursor: pointer;
       transition: 0.15s ease;
     }
     .tab-btn.active {
       background: var(--bg-elevated);
+      border-color: var(--border-strong);
       color: var(--text-primary);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
     }
 
-    /* ОБЫЧНЫЕ КАРТОЧКИ ПРИВИЛЕГИЙ */
+    /* ОСНОВНЫЕ КАРТОЧКИ ПРИВИЛЕГИЙ */
     .card {
       position: relative;
-      background: var(--bg-secondary);
-      border: 1px solid var(--border-soft);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      margin-bottom: 12px;
-      overflow: hidden;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      border-radius: var(--r-card);
+      padding: 15px 16px;
+      margin-bottom: 10px;
     }
     .card.exhausted {
-      opacity: 0.45;
+      opacity: 0.42;
     }
     .card.active-item {
-      border-color: rgba(226, 85, 99, 0.45);
-      background: linear-gradient(180deg, #19222D 0%, #151E28 100%);
+      border-color: rgba(251, 113, 133, 0.45);
+      border-left: 3px solid var(--love);
     }
 
     .card-top {
@@ -365,28 +384,34 @@
       gap: 8px;
     }
     .card-tag {
-      font-size: 12px;
+      font-size: 10.5px;
       font-weight: 600;
-      color: var(--gold);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ice);
     }
     .card-badge {
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
       color: var(--text-secondary);
       background: var(--bg-elevated);
-      padding: 3px 9px;
-      border-radius: 999px;
+      border: 1px solid var(--border-hairline);
+      padding: 2px 7px;
+      border-radius: var(--r-tag);
     }
 
     .card-title {
       font-family: 'Manrope', sans-serif;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 700;
+      letter-spacing: -0.01em;
       color: var(--text-primary);
       margin-bottom: 5px;
     }
     .card.active-item .card-title {
-      padding-right: 115px;
+      padding-right: 122px;
     }
     .card-rule {
       font-size: 13.5px;
@@ -398,8 +423,9 @@
     /* ВЫБРАННОЕ УСЛОВИЕ ДЛЯ ДЖОКЕРА И VIP */
     .custom-detail {
       background: var(--bg-elevated);
-      border-left: 3px solid var(--gold);
-      border-radius: 8px;
+      border: 1px solid var(--border-hairline);
+      border-left: 2px solid var(--ice);
+      border-radius: var(--r-btn);
       padding: 9px 12px;
       margin-bottom: 12px;
       font-size: 13.5px;
@@ -407,26 +433,28 @@
     }
     .custom-detail span {
       display: block;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 600;
-      color: var(--gold);
-      margin-bottom: 2px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ice);
+      margin-bottom: 3px;
     }
 
-    /* ИНДИКАТОР ОСТАТКА */
-    .progress-dots {
+    /* СЕГМЕНТИРОВАННАЯ ШКАЛА ЗАРЯДОВ */
+    .progress-bar {
       display: flex;
-      gap: 5px;
+      gap: 3px;
       margin-bottom: 14px;
     }
-    .dot {
-      height: 4px;
+    .segment {
+      height: 3px;
       flex: 1;
-      border-radius: 999px;
+      border-radius: 1px;
       background: var(--bg-elevated);
     }
-    .dot.filled {
-      background: var(--gold);
+    .segment.filled {
+      background: var(--ice);
     }
 
     /* НИЖНЯЯ ПАНЕЛЬ КАРТОЧКИ */
@@ -434,12 +462,12 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-top: 12px;
-      border-top: 1px solid var(--border-soft);
+      padding-top: 11px;
+      border-top: 1px solid var(--border-hairline);
       gap: 8px;
     }
     .count-text {
-      font-size: 13px;
+      font-size: 12px;
       color: var(--text-secondary);
     }
     .count-text b {
@@ -448,38 +476,40 @@
     }
     .actions-row {
       display: flex;
-      gap: 8px;
+      gap: 6px;
     }
 
     .btn-secondary {
-      background: var(--bg-elevated);
-      color: var(--text-primary);
-      border: 1px solid var(--border-soft);
-      padding: 8px 12px;
-      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-hairline);
+      padding: 7px 11px;
+      border-radius: var(--r-btn);
       font-family: 'Inter', sans-serif;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
+      transition: 0.15s ease;
     }
     .btn-secondary:active {
-      opacity: 0.8;
+      border-color: var(--ice);
+      color: var(--text-primary);
     }
 
     .btn-primary {
-      background: var(--gold);
-      color: #0D131A;
+      background: var(--ice-bright);
+      color: #060B16;
       border: none;
-      padding: 8px 16px;
-      border-radius: var(--radius-sm);
+      padding: 7px 14px;
+      border-radius: var(--r-btn);
       font-family: 'Inter', sans-serif;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.1s ease;
+      transition: opacity 0.15s ease;
     }
     .btn-primary:active {
-      transform: scale(0.97);
+      opacity: 0.85;
     }
     .btn-primary:disabled {
       background: var(--bg-elevated);
@@ -488,67 +518,65 @@
     }
     .btn-full {
       width: 100%;
-      padding: 9px 12px;
+      padding: 8px 12px;
     }
 
-    /* ШТАМП «С ОГРОМНОЙ ЛЮБОВЬЮ» */
+    /* СТРОГИЙ ОТТИСК «С ОГРОМНОЙ ЛЮБОВЬЮ» */
     .love-stamp {
       position: absolute;
       right: 14px;
       top: 14px;
-      border: 1.5px solid var(--love-red);
-      background: rgba(21, 30, 40, 0.92);
-      color: var(--love-red);
-      padding: 5px 9px;
-      border-radius: 8px;
+      border: 1.5px solid var(--love);
+      background: rgba(6, 11, 22, 0.94);
+      color: var(--love);
+      padding: 4px 8px;
+      border-radius: var(--r-tag);
       text-align: center;
-      transform: rotate(-5deg);
+      transform: rotate(-3deg);
       pointer-events: none;
-      box-shadow: 0 4px 12px rgba(226, 85, 99, 0.18);
-      animation: stampPop 0.25s cubic-bezier(0.2, 1.4, 0.4, 1);
+      animation: stampPop 0.22s ease-out;
     }
     .love-stamp-main {
       display: block;
       font-family: 'Manrope', sans-serif;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
-      line-height: 1.15;
+      line-height: 1.2;
     }
     .love-stamp-time {
       display: block;
-      font-size: 10px;
+      font-size: 9.5px;
       opacity: 0.85;
       margin-top: 2px;
     }
     .love-stamp.archived {
-      border-color: rgba(150, 163, 179, 0.4);
+      border-color: rgba(131, 151, 181, 0.35);
       color: var(--text-secondary);
-      box-shadow: none;
       animation: none;
     }
 
     @keyframes stampPop {
-      0% { transform: rotate(-10deg) scale(1.5); opacity: 0; }
-      100% { transform: rotate(-5deg) scale(1); opacity: 1; }
+      0% { transform: rotate(-6deg) scale(1.35); opacity: 0; }
+      100% { transform: rotate(-3deg) scale(1); opacity: 1; }
     }
 
     .empty-state {
       text-align: center;
       padding: 36px 20px;
-      background: var(--bg-secondary);
-      border: 1px dashed var(--border-soft);
-      border-radius: var(--radius-lg);
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-hairline);
+      border-radius: var(--r-card);
       color: var(--text-secondary);
-      font-size: 14px;
+      font-size: 13.5px;
     }
 
-    /* BOTTOM SHEET (МОДАЛЬНОЕ ОКНО В СТИЛЕ ТГ) */
+    /* МОДАЛЬНАЯ ШТОРКА */
     .sheet-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 9, 14, 0.78);
+      background: rgba(3, 6, 12, 0.82);
       backdrop-filter: blur(4px);
       display: none;
       align-items: flex-end;
@@ -563,31 +591,32 @@
       max-width: 480px;
       max-height: 85vh;
       overflow-y: auto;
-      background: var(--bg-secondary);
-      border-top: 1px solid var(--border-soft);
-      border-radius: 22px 22px 0 0;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-strong);
+      border-radius: 10px 10px 0 0;
       padding: 12px 18px calc(24px + env(safe-area-inset-bottom));
-      animation: slideUp 0.22s ease-out;
+      animation: slideUp 0.2s ease-out;
     }
     @keyframes slideUp {
       from { transform: translateY(100%); }
       to { transform: translateY(0); }
     }
     .sheet-handle {
-      width: 36px;
-      height: 4px;
-      background: rgba(255, 255, 255, 0.18);
-      border-radius: 999px;
+      width: 32px;
+      height: 3px;
+      background: rgba(125, 211, 252, 0.25);
+      border-radius: 1px;
       margin: 0 auto 16px;
     }
     .sheet-box h3 {
       font-family: 'Manrope', sans-serif;
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 800;
+      letter-spacing: -0.02em;
       margin-bottom: 6px;
     }
     .sheet-box p {
-      font-size: 14px;
+      font-size: 13.5px;
       color: var(--text-secondary);
       margin-bottom: 16px;
     }
@@ -595,56 +624,56 @@
     .option-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
       margin-bottom: 18px;
     }
     .option-btn {
       width: 100%;
       text-align: left;
       background: var(--bg-elevated);
-      border: 1px solid var(--border-soft);
+      border: 1px solid var(--border-hairline);
       color: var(--text-primary);
-      padding: 12px 14px;
-      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      border-radius: var(--r-btn);
       font-family: 'Inter', sans-serif;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 500;
       cursor: pointer;
     }
     .option-btn.selected {
-      border-color: var(--gold);
-      background: var(--gold-bg);
-      color: var(--gold);
+      border-color: var(--ice);
+      background: var(--ice-tint);
+      color: var(--ice-bright);
       font-weight: 600;
     }
 
     .vip-input {
       width: 100%;
-      min-height: 96px;
+      min-height: 92px;
       background: var(--bg-elevated);
-      border: 1px solid var(--border-soft);
-      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--r-btn);
       padding: 12px 14px;
       color: var(--text-primary);
       font-family: 'Inter', sans-serif;
-      font-size: 15px;
+      font-size: 14px;
       resize: none;
       margin-bottom: 18px;
       outline: none;
     }
     .vip-input:focus {
-      border-color: var(--gold);
+      border-color: var(--ice);
     }
 
     .sheet-actions {
       display: flex;
-      gap: 10px;
+      gap: 8px;
     }
     .sheet-actions button {
       flex: 1;
-      padding: 13px;
-      font-size: 14px;
-      border-radius: var(--radius-md);
+      padding: 12px;
+      font-size: 13.5px;
+      border-radius: var(--r-btn);
     }
   </style>
 </head>
@@ -656,17 +685,17 @@
     <!-- ШАПКА -->
     <header class="header">
       <div>
-        <div class="season-pill" id="seasonBadge">❄ Новый год 2027</div>
+        <div class="season-label mono" id="seasonBadge">НОВЫЙ ГОД 2027</div>
         <h1 class="app-title" id="appTitle">Eternal Love</h1>
       </div>
-      <div class="counters-box">
-        <div class="counter-pill">
-          <span>Доступно</span>
-          <strong id="totalRemaining">0</strong>
+      <div class="counters-strip">
+        <div class="counter-cell">
+          <span class="mono">Доступно</span>
+          <strong class="mono" id="totalRemaining">0</strong>
         </div>
-        <div class="counter-pill">
-          <span>Обменов</span>
-          <strong id="swapsRemaining">0</strong>
+        <div class="counter-cell">
+          <span class="mono">Обменов</span>
+          <strong class="mono" id="swapsRemaining">0</strong>
         </div>
       </div>
     </header>
@@ -680,7 +709,7 @@
     <!-- АКТИВНЫЕ ЖЕЛАНИЯ -->
     <section class="active-section" id="activeSection">
       <div class="section-header">
-        <span class="section-title">Активировано сейчас</span>
+        <span class="section-title mono">Активировано сейчас</span>
       </div>
       <div id="activeList"></div>
     </section>
@@ -688,7 +717,7 @@
     <!-- ВЕРХНИЙ БЛОК: ДЖОКЕР И VIP -->
     <section class="featured-section">
       <div class="section-header">
-        <span class="section-title">Особые привилегии</span>
+        <span class="section-title mono">Особые привилегии</span>
       </div>
       <div class="featured-grid" id="featuredGrid"></div>
     </section>
@@ -696,11 +725,11 @@
     <!-- БОНУС -->
     <div class="bonus-card" id="bonusCard" onclick="openBonusModal()">
       <div class="bonus-info">
-        <div class="bonus-pill" id="bonusStatusTag">Доступно в этом месяце</div>
+        <div class="bonus-pill mono" id="bonusStatusTag">Доступно в этом месяце</div>
         <div class="bonus-title" id="bonusTitle">Бонус</div>
         <div class="bonus-sub" id="bonusSub">Один сюрприз в дополнении к указанным ниже</div>
       </div>
-      <div class="bonus-arrow" id="bonusArrow">✦</div>
+      <div class="bonus-action-box mono" id="bonusActionBox">Открыть</div>
     </div>
 
     <!-- ВКЛАДКИ КАТЕГОРИЙ -->
@@ -724,8 +753,8 @@
     if (tg) {
       tg.ready();
       tg.expand();
-      if (tg.setHeaderColor) tg.setHeaderColor("#0D131A");
-      if (tg.setBackgroundColor) tg.setBackgroundColor("#0D131A");
+      if (tg.setHeaderColor) tg.setHeaderColor("#060B16");
+      if (tg.setBackgroundColor) tg.setBackgroundColor("#060B16");
     }
 
     /* Проверка доступа: тестовый режим только для ADMIN_IDS */
@@ -745,18 +774,18 @@
       else tg.HapticFeedback.impactOccurred("light");
     }
 
-    /* Новогодний снег на фоне */
+    /* Новогодний снег поверх интерфейса */
     function initSnow() {
       const layer = document.getElementById("snowLayer");
-      for (let i = 0; i < 30; i++) {
+      for (let i = 0; i < 28; i++) {
         const flake = document.createElement("div");
         flake.className = "snowflake";
-        const size = (Math.random() * 3.5 + 2.5).toFixed(1) + "px";
+        const size = (Math.random() * 2.5 + 1.8).toFixed(1) + "px";
         flake.style.width = size;
         flake.style.height = size;
-        flake.style.opacity = (Math.random() * 0.4 + 0.35).toFixed(2);
+        flake.style.opacity = (Math.random() * 0.35 + 0.25).toFixed(2);
         flake.style.left = Math.random() * 100 + "vw";
-        flake.style.animationDuration = (Math.random() * 8 + 9).toFixed(1) + "s";
+        flake.style.animationDuration = (Math.random() * 9 + 10).toFixed(1) + "s";
         flake.style.animationDelay = (-Math.random() * 15).toFixed(1) + "s";
         layer.appendChild(flake);
       }
@@ -809,7 +838,7 @@
 
     function formatNow() {
       const d = new Date();
-      return d.toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit" }) + ", " +
+      return d.toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit" }) + " " +
              d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
     }
 
@@ -822,7 +851,7 @@
 
     function renderAll() {
       document.getElementById("appTitle").textContent = CFG.APP_TITLE;
-      document.getElementById("seasonBadge").textContent = "❄ " + CFG.SEASON_LABEL;
+      document.getElementById("seasonBadge").textContent = CFG.SEASON_LABEL;
 
       let totalLeft = 0;
       CFG.CARDS.forEach(c => totalLeft += getCardStats(c).left);
@@ -850,20 +879,20 @@
         <div class="card active-item">
           <div class="love-stamp">
             <span class="love-stamp-main">С огромной любовью</span>
-            <span class="love-stamp-time">${escapeHtml(item.activatedAt)}</span>
+            <span class="love-stamp-time mono">${escapeHtml(item.activatedAt)}</span>
           </div>
           <div class="card-top">
-            <span class="card-tag">${escapeHtml(item.tag)}</span>
+            <span class="card-tag mono">${escapeHtml(item.tag)}</span>
           </div>
           <div class="card-title">${escapeHtml(item.title)}</div>
           ${item.customDetail ? `
             <div class="custom-detail">
-              <span>${escapeHtml(item.customLabel || "Детали")}</span>
+              <span class="mono">${escapeHtml(item.customLabel || "Детали")}</span>
               ${escapeHtml(item.customDetail)}
             </div>
           ` : `<div class="card-rule" style="margin-bottom: 12px;">${escapeHtml(item.rule || "")}</div>`}
           <div class="card-footer">
-            <span class="count-text">Ждёт исполнения</span>
+            <span class="count-text mono">Ждёт исполнения</span>
             <button class="btn-primary" onclick="archivePass('${item.uid}')">Готово</button>
           </div>
         </div>
@@ -879,12 +908,12 @@
         return `
           <div class="featured-card ${left === 0 ? "exhausted" : ""}">
             <div>
-              <span class="featured-badge">${escapeHtml(card.badge)}</span>
+              <span class="featured-badge mono">${escapeHtml(card.badge)}</span>
               <div class="featured-title">${escapeHtml(card.title)}</div>
               <div class="featured-rule">${escapeHtml(card.rule)}</div>
             </div>
             <div class="featured-bottom">
-              <div class="featured-count">Осталось: <b>${left} из ${total}</b></div>
+              <div class="featured-count mono">Осталось: <b>${left} / ${total}</b></div>
               <button class="btn-primary btn-full" ${left === 0 ? "disabled" : ""} onclick="openActivateModal('${card.id}')">
                 ${left === 0 ? "Использовано" : "Активировать"}
               </button>
@@ -897,7 +926,7 @@
     function renderBonus() {
       const card = document.getElementById("bonusCard");
       const tag = document.getElementById("bonusStatusTag");
-      const arrow = document.getElementById("bonusArrow");
+      const box = document.getElementById("bonusActionBox");
       document.getElementById("bonusTitle").textContent = CFG.SURPRISE.title;
       document.getElementById("bonusSub").textContent = CFG.SURPRISE.subtitle;
 
@@ -905,11 +934,11 @@
       if (usedThisMonth) {
         card.classList.add("depleted");
         tag.textContent = "Получено в этом месяце";
-        arrow.textContent = "✓";
+        box.textContent = "Готово";
       } else {
         card.classList.remove("depleted");
         tag.textContent = "Доступно в этом месяце";
-        arrow.textContent = "✦";
+        box.textContent = "Открыть";
       }
     }
 
@@ -946,15 +975,15 @@
           <div class="card" style="opacity: 0.78;">
             <div class="love-stamp archived">
               <span class="love-stamp-main">Исполнено с любовью</span>
-              <span class="love-stamp-time">${escapeHtml(item.activatedAt)}</span>
+              <span class="love-stamp-time mono">${escapeHtml(item.activatedAt)}</span>
             </div>
             <div class="card-top">
-              <span class="card-tag">${escapeHtml(item.tag)}</span>
+              <span class="card-tag mono">${escapeHtml(item.tag)}</span>
             </div>
-            <div class="card-title" style="padding-right: 115px;">${escapeHtml(item.title)}</div>
+            <div class="card-title" style="padding-right: 122px;">${escapeHtml(item.title)}</div>
             ${item.customDetail ? `
               <div class="custom-detail" style="margin-bottom: 0;">
-                <span>${escapeHtml(item.customLabel || "Детали")}</span>
+                <span class="mono">${escapeHtml(item.customLabel || "Детали")}</span>
                 ${escapeHtml(item.customDetail)}
               </div>
             ` : `<div class="card-rule" style="margin-bottom: 0;">${escapeHtml(item.rule || "")}</div>`}
@@ -968,21 +997,21 @@
 
       container.innerHTML = regular.map(card => {
         const { total, left } = getCardStats(card);
-        const dots = Array.from({ length: total }, (_, i) =>
-          `<div class="dot ${i < left ? "filled" : ""}"></div>`
+        const segments = Array.from({ length: total }, (_, i) =>
+          `<div class="segment ${i < left ? "filled" : ""}"></div>`
         ).join("");
 
         return `
           <div class="card ${left === 0 ? "exhausted" : ""}">
             <div class="card-top">
-              <span class="card-tag">${escapeHtml(card.tag)}</span>
-              <span class="card-badge">${escapeHtml(card.badge)}</span>
+              <span class="card-tag mono">${escapeHtml(card.tag)}</span>
+              <span class="card-badge mono">${escapeHtml(card.badge)}</span>
             </div>
             <div class="card-title">${escapeHtml(card.title)}</div>
             <div class="card-rule">${escapeHtml(card.rule)}</div>
-            <div class="progress-dots">${dots}</div>
+            <div class="progress-bar">${segments}</div>
             <div class="card-footer">
-              <div class="count-text">Осталось: <b>${left} из ${total}</b></div>
+              <div class="count-text mono">Осталось: <b>${left} / ${total}</b></div>
               <div class="actions-row">
                 ${left > 0 && canSwapGlobal ? `<button class="btn-secondary" onclick="openSwapModal('${card.id}')">Обмен</button>` : ""}
                 <button class="btn-primary" ${left === 0 ? "disabled" : ""} onclick="openActivateModal('${card.id}')">
@@ -1171,7 +1200,7 @@
         <h3>Бонус получен</h3>
         <p>В этом месяце к твоему списку добавилось <b>+1 дополнительное использование</b>:</p>
         <div class="custom-detail" style="margin-bottom: 18px;">
-          <span>Сюрприз месяца</span>
+          <span class="mono">Сюрприз месяца</span>
           <b>${escapeHtml(won.title)}</b>
         </div>
         <div class="sheet-actions">
