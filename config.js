@@ -1,6 +1,9 @@
 window.PASS_CONFIG = {
   STORAGE_KEY: "eternal_love_2027_v1",
 
+  /* Твой числовой Telegram ID — тестовая панель видна только этому аккаунту */
+  ADMIN_IDS: [30710781],
+
   APP_TITLE: "Eternal Love",
   SEASON_LABEL: "Новый год 2027",
 
