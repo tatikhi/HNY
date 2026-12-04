@@ -27,7 +27,7 @@ window.PASS_CONFIG = {
 
   /* Список всех привилегий */
   CARDS: [
-    /* ВЕРХНИЙ БЛОК: ОСОБЫЕ КАРТЫ (featured: true) */
+    /* ВЕРХНИЙ БЛОК: ОСОБЫЕ КАРТЫ */
     {
       id: "joker_card",
       featured: true,
