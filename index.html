@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>PRIVILEGE CLUB // 2027</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="./config.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #0B0C0E;
+      --bg-card: #13151A;
+      --bg-elevated: #1A1D24;
+      --border-subtle: #262932;
+      --border-gold: rgba(212, 175, 55, 0.38);
+      --text-main: #F4F1EA;
+      --text-muted: #8E8B84;
+      --gold: #D4AF37;
+      --gold-soft: rgba(212, 175, 55, 0.12);
+      --tier-classic: #7C8798;
+      --tier-priority: #C88A65;
+      --tier-black: #D4AF37;
+      --stamp-color: #C93B4B;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, sans-serif;
+      min-height: 100vh;
+      padding: 16px 14px 48px;
+      line-height: 1.4;
+    }
+
+    .serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* ВЕРХНЯЯ ПАНЕЛЬ */
+    .top-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .season-badge {
+      display: inline-block;
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      color: var(--gold);
+      border: 1px solid var(--border-gold);
+      background: var(--gold-soft);
+      padding: 2px 7px;
+      border-radius: 2px;
+      margin-bottom: 5px;
+    }
+    .brand-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      color: var(--text-main);
+    }
+    .hud-stats {
+      text-align: right;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+    .hud-stats b { color: var(--gold); font-weight: 700; }
+
+    /* СЕКЦИЯ АКТИВНЫХ ПРИВИЛЕГИЙ */
+    .active-section {
+      margin-bottom: 20px;
+      display: none;
+    }
+    .section-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-label::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+
+    /* ЕЖЕМЕСЯЧНЫЙ КОМПЛИМЕНТ */
+    .surprise-crate {
+      background: linear-gradient(135deg, #16181F 0%, #1D1A14 100%);
+      border: 1px solid var(--border-gold);
+      border-radius: 6px;
+      padding: 15px 16px;
+      margin-bottom: 18px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .surprise-crate:active { transform: scale(0.99); }
+    .surprise-crate.depleted {
+      border-color: var(--border-subtle);
+      background: var(--bg-card);
+      cursor: default;
+    }
+    .surprise-crate.depleted .crate-title,
+    .surprise-crate.depleted .crate-sub { opacity: 0.55; }
+
+    .crate-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .crate-tag {
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      color: #0B0C0E;
+      background: var(--gold);
+      padding: 3px 8px;
+      font-weight: 700;
+      border-radius: 2px;
+    }
+    .crate-tag.empty {
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+    }
+    .crate-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 3px;
+    }
+    .crate-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* КАТЕГОРИИ И АРХИВ */
+    .cat-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .cat-tabs::-webkit-scrollbar { display: none; }
+    .cat-tab {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 8px 12px;
+      border-radius: 4px;
+      font-size: 0.76rem;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .cat-tab.active {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    /* КАРТОЧКА-СЕРТИФИКАТ */
+    .ticket {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .ticket.exhausted { opacity: 0.45; }
+    .ticket.active-card { border-color: var(--border-gold); }
+
+    .ticket::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+    }
+    .tier-classic::before { background: var(--tier-classic); }
+    .tier-priority::before { background: var(--tier-priority); }
+    .tier-black::before { background: var(--tier-black); }
+
+    .ticket-main { padding: 14px 16px 12px 18px; }
+
+    .ticket-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+    .condition-badge {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      padding: 2px 7px;
+      border-radius: 2px;
+      color: var(--text-main);
+      letter-spacing: 0.04em;
+    }
+
+    .ticket-title {
+      font-size: 1.45rem;
+      font-weight: 700;
+      line-height: 1.15;
+      margin-bottom: 4px;
+      padding-right: 92px;
+    }
+    .ticket-tag {
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .ticket-rule {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      margin-bottom: 12px;
+    }
+
+    /* ВЫБРАННОЕ УСЛОВИЕ ДЛЯ ДЖОКЕРА ИЛИ VIP */
+    .custom-note-box {
+      background: var(--bg-elevated);
+      border-left: 2px solid var(--gold);
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      font-size: 0.8rem;
+      color: var(--text-main);
+    }
+    .custom-note-box span {
+      display: block;
+      font-size: 0.65rem;
+      color: var(--gold);
+      margin-bottom: 2px;
+      letter-spacing: 0.06em;
+    }
+
+    /* ШКАЛА ЗАРЯДОВ */
+    .charge-bar { display: flex; gap: 5px; }
+    .charge-cell {
+      height: 4px;
+      flex: 1;
+      background: var(--bg-elevated);
+      border-radius: 1px;
+    }
+    .charge-cell.filled { background: var(--gold); }
+
+    /* ЛИНИЯ ПЕРФОРАЦИИ */
+    .control-line {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 16px;
+      margin: 0 12px;
+    }
+    .control-line::before {
+      content: '';
+      position: absolute;
+      left: 0; right: 0; top: 50%;
+      border-top: 1px dashed #2C303B;
+    }
+    .control-line span {
+      position: relative;
+      background: var(--bg-card);
+      padding: 0 8px;
+      font-size: 0.58rem;
+      letter-spacing: 0.18em;
+      color: #555966;
+    }
+    .notch-left, .notch-right {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: 50%;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+    .notch-left { left: -19px; }
+    .notch-right { right: -19px; }
+
+    /* КОРЕШОК КАРТОЧКИ */
+    .ticket-stub {
+      padding: 10px 16px 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.22);
+      gap: 8px;
+    }
+    .stub-count { font-size: 0.72rem; color: var(--text-muted); }
+    .stub-count b { color: var(--text-main); }
+    .stub-actions { display: flex; gap: 6px; }
+
+    .btn-swap {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+      padding: 7px 10px;
+      border-radius: 3px;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+    .btn-swap:active { border-color: var(--gold); color: var(--gold); }
+
+    .btn-use {
+      background: var(--gold);
+      color: #0B0C0E;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 3px;
+      font-weight: 600;
+      font-size: 0.74rem;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+    }
+    .btn-use:disabled {
+      background: var(--bg-elevated);
+      color: #555966;
+      cursor: default;
+    }
+
+    /* ШТАМП */
+    .approved-stamp {
+      position: absolute;
+      right: 14px;
+      top: 34px;
+      border: 2px solid var(--stamp-color);
+      color: var(--stamp-color);
+      padding: 3px 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      border-radius: 3px;
+      transform: rotate(-7deg);
+      background: rgba(11, 12, 14, 0.9);
+      pointer-events: none;
+      animation: stampSlam 0.25s ease-out;
+    }
+    .approved-stamp.archived {
+      border-color: #5E6370;
+      color: #7D8392;
+      animation: none;
+    }
+    .approved-time {
+      display: block;
+      font-size: 0.55rem;
+      letter-spacing: 0.02em;
+      text-align: center;
+      margin-top: 1px;
+    }
+
+    @keyframes stampSlam {
+      0% { transform: rotate(-14deg) scale(2); opacity: 0; }
+      100% { transform: rotate(-7deg) scale(1); opacity: 1; }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 34px 16px;
+      border: 1px dashed var(--border-subtle);
+      border-radius: 6px;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+
+    /* МОДАЛЬНЫЕ ОКНА */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: 6px;
+      padding: 20px;
+    }
+    .modal-box h3 {
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+    .modal-box p {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    /* ЭЛЕМЕНТЫ ВВОДА ДЛЯ ДЖОКЕРА И VIP */
+    .selector-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .selector-item {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 10px 12px;
+      border-radius: 4px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .selector-item.selected {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+
+    .vip-textarea {
+      width: 100%;
+      min-height: 88px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 10px 12px;
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      resize: vertical;
+      margin-bottom: 16px;
+      outline: none;
+    }
+    .vip-textarea:focus { border-color: var(--gold); }
+
+    .modal-actions { display: flex; gap: 10px; }
+    .btn-modal-cancel {
+      flex: 1;
+      padding: 11px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      border-radius: 4px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .btn-modal-confirm {
+      flex: 1;
+      padding: 11px;
+      background: var(--gold);
+      border: none;
+      color: #0B0C0E;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .btn-modal-confirm:disabled {
+      background: var(--bg-elevated);
+      color: #555966;
+      cursor: default;
+    }
+
+    /* СЛУЖЕБНЫЙ ПОДВАЛ ДЛЯ ТЕСТОВ */
+    .dev-footer {
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.7rem;
+      color: #555966;
+    }
+    .btn-reset-demo {
+      background: transparent;
+      border: 1px solid #2C303B;
+      color: var(--text-muted);
+      padding: 4px 9px;
+      border-radius: 3px;
+      font-size: 0.68rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
+  <header class="top-hud">
+    <div>
+      <div class="season-badge mono" id="seasonBadge">2027 // BLACK</div>
+      <div class="brand-title serif" id="appTitle">PRIVILEGE CLUB</div>
+    </div>
+    <div class="hud-stats mono">
+      <div>ДОСТУПНО: <b id="totalRemaining">0</b></div>
+      <div>ОБМЕНОВ: <b id="swapsRemaining">0</b></div>
+    </div>
+  </header>
+
+  <!-- АКТИВНЫЕ КАРТЫ (ПОЯВЛЯЮТСЯ ПОСЛЕ АКТИВАЦИИ) -->
+  <section class="active-section" id="activeSection">
+    <div class="section-label mono">АКТИВИРОВАНО // К ИСПОЛНЕНИЮ</div>
+    <div id="activeList"></div>
+  </section>
+
+  <!-- ЕЖЕМЕСЯЧНЫЙ КОМПЛИМЕНТ -->
+  <div class="surprise-crate" id="surpriseCrate" onclick="openSurpriseModal()">
+    <div class="crate-top">
+      <span class="crate-tag mono" id="crateStatusTag">ДОСТУПНО В ЭТОМ МЕСЯЦЕ</span>
+      <span class="mono" style="font-size: 0.68rem; color: var(--text-muted);">BONUS SLOT</span>
+    </div>
+    <div class="crate-title serif" id="crateTitle">КОМПЛИМЕНТ ОТ КЛУБА</div>
+    <div class="crate-sub" id="crateSub">1 закрытый розыгрыш дополнительного слота каждый месяц.</div>
+  </div>
+
+  <!-- НАВИГАЦИЯ ПО КАТЕГОРИЯМ -->
+  <nav class="cat-tabs" id="catTabs"></nav>
+
+  <!-- СПИСОК КАРТОЧЕК -->
+  <main id="cardsContainer"></main>
+
+  <!-- СЛУЖЕБНЫЙ ПОДВАЛ ДЛЯ ТЕСТИРОВАНИЯ -->
+  <footer class="dev-footer mono">
+    <span>PROTOTYPE // LOCAL MODE</span>
+    <button class="btn-reset-demo" onclick="resetDemoState()">Сбросить демо-состояние</button>
+  </footer>
+
+  <!-- УНИВЕРСАЛЬНОЕ МОДАЛЬНОЕ ОКНО -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-box" id="modalContent"></div>
+  </div>
+
+  <script>
+    const CFG = window.PASS_CONFIG;
+    let currentTab = "ALL";
+    let state = loadState();
+
+    // Инициализация Telegram WebApp (если открыто внутри ТГ)
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+
+    function getDefaultState() {
+      return {
+        usedCounts: {},
+        bonusLimits: {},
+        activePasses: [],
+        archivePasses: [],
+        swapsUsed: 0,
+        surpriseMonths: {}
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(CFG.STORAGE_KEY);
+        return raw ? { ...getDefaultState(), ...JSON.parse(raw) } : getDefaultState();
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(CFG.STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function resetDemoState() {
+      if (confirm("Очистить все активации, историю и сбросить лимиты к исходным?")) {
+        state = getDefaultState();
+        saveState();
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getCurrentMonthKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    }
+
+    function formatNow() {
+      const d = new Date();
+      return d.toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit" }) + " " +
+             d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function getCardStats(card) {
+      const total = card.limit + (state.bonusLimits[card.id] || 0);
+      const used = state.usedCounts[card.id] || 0;
+      const left = Math.max(0, total - used);
+      return { total, used, left };
+    }
+
+    function renderAll() {
+      document.getElementById("appTitle").textContent = CFG.APP_TITLE;
+      document.getElementById("seasonBadge").textContent = CFG.SEASON_LABEL;
+
+      // Подсчёт общих остатков
+      let totalLeft = 0;
+      CFG.CARDS.forEach(c => totalLeft += getCardStats(c).left);
+      document.getElementById("totalRemaining").textContent = totalLeft;
+      document.getElementById("swapsRemaining").textContent = Math.max(0, CFG.SWAP_LIMIT - state.swapsUsed);
+
+      renderSurprise();
+      renderActivePasses();
+      renderTabs();
+      renderCards();
+    }
+
+    function renderSurprise() {
+      const crate = document.getElementById("surpriseCrate");
+      const tag = document.getElementById("crateStatusTag");
+      document.getElementById("crateTitle").textContent = CFG.SURPRISE.title;
+      document.getElementById("crateSub").textContent = CFG.SURPRISE.subtitle;
+
+      const usedThisMonth = Boolean(state.surpriseMonths[getCurrentMonthKey()]);
+      if (usedThisMonth) {
+        crate.classList.add("depleted");
+        tag.className = "crate-tag empty mono";
+        tag.textContent = "ИСПОЛЬЗОВАНО В ЭТОМ МЕСЯЦЕ";
+      } else {
+        crate.classList.remove("depleted");
+        tag.className = "crate-tag mono";
+        tag.textContent = "ДОСТУПНО В ЭТОМ МЕСЯЦЕ";
+      }
+    }
+
+    function renderActivePasses() {
+      const section = document.getElementById("activeSection");
+      const list = document.getElementById("activeList");
+
+      if (!state.activePasses.length) {
+        section.style.display = "none";
+        return;
+      }
+
+      section.style.display = "block";
+      list.innerHTML = state.activePasses.map(item => `
+        <div class="ticket active-card tier-${item.tier || 'black'}">
+          <div class="approved-stamp mono">
+            APPROVED
+            <span class="approved-time">${escapeHtml(item.activatedAt)}</span>
+          </div>
+          <div class="ticket-main">
+            <div class="ticket-meta mono">
+              <span>${escapeHtml(item.code)} // АКТИВНЫЙ СЛОТ</span>
+            </div>
+            <div class="ticket-title serif">${escapeHtml(item.title)}</div>
+            <div class="ticket-tag mono">${escapeHtml(item.tag)}</div>
+            ${item.customDetail ? `
+              <div class="custom-note-box">
+                <span class="mono">${escapeHtml(item.customLabel || "ДЕТАЛИ ЗАПРОСА")}</span>
+                ${escapeHtml(item.customDetail)}
+              </div>
+            ` : ""}
+          </div>
+          <div class="ticket-stub">
+            <span class="stub-count mono">Статус: <b>В работе</b></span>
+            <button class="btn-use" onclick="archivePass('${item.uid}')">Отметить выполненным</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderTabs() {
+      const tabsEl = document.getElementById("catTabs");
+      const allTabs = [
+        ...CFG.CATEGORIES,
+        { id: "ARCHIVE", label: `Архив (${state.archivePasses.length})` }
+      ];
+
+      tabsEl.innerHTML = allTabs.map(t => `
+        <button class="cat-tab ${currentTab === t.id ? "active" : ""}" onclick="switchTab('${t.id}')">
+          ${escapeHtml(t.label)}
+        </button>
+      `).join("");
+    }
+
+    function switchTab(tabId) {
+      currentTab = tabId;
+      renderTabs();
+      renderCards();
+    }
+
+    function renderCards() {
+      const container = document.getElementById("cardsContainer");
+
+      if (currentTab === "ARCHIVE") {
+        if (!state.archivePasses.length) {
+          container.innerHTML = `<div class="empty-state">Архив пока пуст. Здесь будут сохраняться исполненные привилегии.</div>`;
+          return;
+        }
+        container.innerHTML = state.archivePasses.map(item => `
+          <div class="ticket tier-${item.tier || 'classic'}" style="opacity: 0.72;">
+            <div class="approved-stamp archived mono">
+              USED
+              <span class="approved-time">${escapeHtml(item.activatedAt)}</span>
+            </div>
+            <div class="ticket-main">
+              <div class="ticket-meta mono"><span>${escapeHtml(item.code)}</span></div>
+              <div class="ticket-title serif">${escapeHtml(item.title)}</div>
+              <div class="ticket-tag mono">${escapeHtml(item.tag)}</div>
+              ${item.customDetail ? `
+                <div class="custom-note-box">
+                  <span class="mono">${escapeHtml(item.customLabel || "ЗАПРОС")}</span>
+                  ${escapeHtml(item.customDetail)}
+                </div>
+              ` : ""}
+            </div>
+          </div>
+        `).join("");
+        return;
+      }
+
+      const filtered = CFG.CARDS.filter(c => currentTab === "ALL" || c.cat === currentTab);
+      const canSwapGlobal = state.swapsUsed < CFG.SWAP_LIMIT;
+
+      container.innerHTML = filtered.map(card => {
+        const { total, left } = getCardStats(card);
+        const cells = Array.from({ length: total }, (_, i) =>
+          `<div class="charge-cell ${i < left ? "filled" : ""}"></div>`
+        ).join("");
+
+        return `
+          <div class="ticket tier-${card.tier} ${left === 0 ? "exhausted" : ""}">
+            <div class="ticket-main">
+              <div class="ticket-meta mono">
+                <span>${escapeHtml(card.code)}</span>
+                <span class="condition-badge">${escapeHtml(card.badge)}</span>
+              </div>
+              <div class="ticket-title serif">${escapeHtml(card.title)}</div>
+              <div class="ticket-tag mono">${escapeHtml(card.tag)}</div>
+              <div class="ticket-rule">${escapeHtml(card.rule)}</div>
+              <div class="charge-bar">${cells}</div>
+            </div>
+
+            <div class="control-line">
+              <div class="notch-left"></div>
+              <span class="mono">CONTROL LINE</span>
+              <div class="notch-right"></div>
+            </div>
+
+            <div class="ticket-stub">
+              <div class="stub-count mono">Осталось: <b>${left} из ${total}</b></div>
+              <div class="stub-actions">
+                ${left > 0 && canSwapGlobal ? `<button class="btn-swap" onclick="openSwapModal('${card.id}')">Обмен</button>` : ""}
+                <button class="btn-use" ${left === 0 ? "disabled" : ""} onclick="openActivateModal('${card.id}')">
+                  ${left === 0 ? "Исчерпано" : "Активировать"}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    /* МОДАЛКА АКТИВАЦИИ (ОБЫЧНАЯ / ДЖОКЕР / VIP) */
+    let selectedJokerOption = null;
+
+    function openActivateModal(cardId) {
+      const card = CFG.CARDS.find(c => c.id === cardId);
+      if (!card || getCardStats(card).left <= 0) return;
+
+      selectedJokerOption = null;
+      const modal = document.getElementById("modalContent");
+
+      if (card.type === "joker") {
+        const options = CFG.CARDS.filter(c => c.type === "standard");
+        modal.innerHTML = `
+          <h3 class="serif">${escapeHtml(card.title)}</h3>
+          <p>Выбери любую привилегию из каталога, которую хочешь активировать этим Джокером:</p>
+          <div class="selector-list" id="jokerOptionsList">
+            ${options.map(opt => `
+              <button type="button" class="selector-item" onclick="selectJokerOption(this, '${escapeHtml(opt.title)}')">
+                ${escapeHtml(opt.title)}
+              </button>
+            `).join("")}
+          </div>
+          <div class="modal-actions">
+            <button class="btn-modal-cancel" onclick="closeModal()">Отмена</button>
+            <button class="btn-modal-confirm" id="confirmActivateBtn" disabled onclick="confirmActivation('${card.id}')">Подтвердить</button>
+          </div>
+        `;
+      } else if (card.type === "vip") {
+        modal.innerHTML = `
+          <h3 class="serif">${escapeHtml(card.title)}</h3>
+          <p>Сформулируй свой запрос. Он зафиксируется на карте после подтверждения:</p>
+          <textarea class="vip-textarea" id="vipCustomInput" placeholder="Например: ужин в стейк-хаусе в пятницу или поездка за город на выходные..." oninput="validateVipInput()"></textarea>
+          <div class="modal-actions">
+            <button class="btn-modal-cancel" onclick="closeModal()">Отмена</button>
+            <button class="btn-modal-confirm" id="confirmActivateBtn" disabled onclick="confirmActivation('${card.id}')">Активировать VIP</button>
+          </div>
+        `;
+      } else {
+        modal.innerHTML = `
+          <h3 class="serif">Активировать привилегию?</h3>
+          <p><b>${escapeHtml(card.title)}</b> — ${escapeHtml(card.rule)}</p>
+          <div class="modal-actions">
+            <button class="btn-modal-cancel" onclick="closeModal()">Отмена</button>
+            <button class="btn-modal-confirm" onclick="confirmActivation('${card.id}')">Подтвердить</button>
+          </div>
+        `;
+      }
+
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function selectJokerOption(btn, title) {
+      selectedJokerOption = title;
+      document.querySelectorAll("#jokerOptionsList .selector-item").forEach(el => el.classList.remove("selected"));
+      btn.classList.add("selected");
+      document.getElementById("confirmActivateBtn").disabled = false;
+    }
+
+    function validateVipInput() {
+      const val = document.getElementById("vipCustomInput").value.trim();
+      document.getElementById("confirmActivateBtn").disabled = val.length < 3;
+    }
+
+    function confirmActivation(cardId) {
+      const card = CFG.CARDS.find(c => c.id === cardId);
+      if (!card) return;
+
+      let customLabel = "";
+      let customDetail = "";
+
+      if (card.type === "joker") {
+        if (!selectedJokerOption) return;
+        customLabel = "ВЫБРАНО ПО ДЖОКЕРУ";
+        customDetail = selectedJokerOption;
+      } else if (card.type === "vip") {
+        const input = document.getElementById("vipCustomInput");
+        customDetail = input ? input.value.trim() : "";
+        if (!customDetail) return;
+        customLabel = "ИНДИВИДУАЛЬНЫЙ ЗАПРОС";
+      }
+
+      state.usedCounts[card.id] = (state.usedCounts[card.id] || 0) + 1;
+      state.activePasses.unshift({
+        uid: String(Date.now()),
+        cardId: card.id,
+        code: card.code,
+        tier: card.tier,
+        title: card.title,
+        tag: card.tag,
+        customLabel,
+        customDetail,
+        activatedAt: formatNow()
+      });
+
+      closeModal();
+      saveState();
+    }
+
+    function archivePass(uid) {
+      const idx = state.activePasses.findIndex(p => p.uid === uid);
+      if (idx === -1) return;
+      const [done] = state.activePasses.splice(idx, 1);
+      state.archivePasses.unshift(done);
+      saveState();
+    }
+
+    /* ОБМЕН (ТРЕЙД-ИН) */
+    let selectedSwapTarget = null;
+
+    function openSwapModal(sourceId) {
+      const source = CFG.CARDS.find(c => c.id === sourceId);
+      const targets = CFG.CARDS.filter(c => c.id !== sourceId && c.type !== "vip");
+      selectedSwapTarget = null;
+
+      document.getElementById("modalContent").innerHTML = `
+        <h3 class="serif">Обмен привилегии</h3>
+        <p>Списать 1 слот <b>«${escapeHtml(source.title)}»</b> и добавить +1 слот к другой карте (осталось обменов: ${CFG.SWAP_LIMIT - state.swapsUsed}):</p>
+        <div class="selector-list" id="swapTargetList">
+          ${targets.map(t => `
+            <button type="button" class="selector-item" onclick="selectSwapTarget(this, '${t.id}')">
+              +1 ${escapeHtml(t.title)}
+            </button>
+          `).join("")}
+        </div>
+        <div class="modal-actions">
+          <button class="btn-modal-cancel" onclick="closeModal()">Отмена</button>
+          <button class="btn-modal-confirm" id="confirmSwapBtn" disabled onclick="confirmSwap('${source.id}')">Обменять</button>
+        </div>
+      `;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function selectSwapTarget(btn, targetId) {
+      selectedSwapTarget = targetId;
+      document.querySelectorAll("#swapTargetList .selector-item").forEach(el => el.classList.remove("selected"));
+      btn.classList.add("selected");
+      document.getElementById("confirmSwapBtn").disabled = false;
+    }
+
+    function confirmSwap(sourceId) {
+      if (!selectedSwapTarget) return;
+      state.usedCounts[sourceId] = (state.usedCounts[sourceId] || 0) + 1;
+      state.bonusLimits[selectedSwapTarget] = (state.bonusLimits[selectedSwapTarget] || 0) + 1;
+      state.swapsUsed += 1;
+      closeModal();
+      saveState();
+    }
+
+    /* ЕЖЕМЕСЯЧНЫЙ СЮРПРИЗ */
+    function openSurpriseModal() {
+      const monthKey = getCurrentMonthKey();
+      if (state.surpriseMonths[monthKey]) return;
+
+      const pool = CFG.CARDS.filter(c => c.type === "standard");
+      const won = pool[Math.floor(Math.random() * pool.length)];
+
+      state.surpriseMonths[monthKey] = won.id;
+      state.bonusLimits[won.id] = (state.bonusLimits[won.id] || 0) + 1;
+      saveState();
+
+      document.getElementById("modalContent").innerHTML = `
+        <h3 class="serif">Комплимент начислен</h3>
+        <p>В этом месяце клуб добавил <b>+1 дополнительный слот</b> к привилегии:</p>
+        <div class="custom-note-box" style="margin-bottom: 18px;">
+          <span class="mono">${escapeHtml(won.code)}</span>
+          <b>${escapeHtml(won.title)}</b>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-modal-confirm" onclick="closeModal()">Отлично</button>
+        </div>
+      `;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+    }
+
+    // Старт
+    renderAll();
+  </script>
+</body>
+</html>
