@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Eternal Love</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="./config.js"></script>
+  <script src="./config.js?v=4"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      /* Палитра: Морозный сапфир (чистая архитектурная гамма) */
+      /* Палитра: Морозный сапфир */
       --bg-base: #060B16;
       --bg-surface: #0C1526;
       --bg-elevated: #132038;
@@ -23,9 +23,8 @@
       --ice-bright: #BAE6FD;
       --ice-tint: rgba(125, 211, 252, 0.10);
       --love: #FB7185;
-      --love-tint: rgba(251, 113, 133, 0.12);
 
-      /* Строгие архитектурные радиусы */
+      /* Строгие радиусы */
       --r-card: 6px;
       --r-btn: 4px;
       --r-tag: 2px;
@@ -83,7 +82,7 @@
       margin: 0 auto;
     }
 
-    /* ШАПКА В СТИЛЕ EDITORIAL MASTHEAD */
+    /* ШАПКА */
     .header {
       display: flex;
       justify-content: space-between;
@@ -110,7 +109,7 @@
       line-height: 1;
     }
 
-    /* ЕДИНЫЙ БЛОК СЧЁТЧИКОВ С РАЗДЕЛИТЕЛЕМ */
+    /* СЧЁТЧИКИ */
     .counters-strip {
       display: flex;
       align-items: center;
@@ -204,7 +203,7 @@
       border: 1px solid var(--border-strong);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
       border-radius: var(--r-card);
-      padding: 14px;
+      padding: 15px 14px 14px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -213,38 +212,18 @@
       opacity: 0.45;
       border-color: var(--border-hairline);
     }
-    .featured-badge {
-      display: inline-block;
-      align-self: flex-start;
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--ice);
-      background: var(--ice-tint);
-      border: 1px solid rgba(125, 211, 252, 0.22);
-      padding: 2px 6px;
-      border-radius: var(--r-tag);
-      margin-bottom: 10px;
-    }
     .featured-title {
       font-family: 'Manrope', sans-serif;
-      font-size: 19px;
+      font-size: 21px;
       font-weight: 800;
       letter-spacing: -0.02em;
       color: var(--text-primary);
-      margin-bottom: 5px;
-    }
-    .featured-rule {
-      font-size: 12.5px;
-      color: var(--text-secondary);
-      line-height: 1.4;
       margin-bottom: 14px;
     }
     .featured-bottom {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 9px;
       padding-top: 10px;
       border-top: 1px solid var(--border-hairline);
     }
@@ -358,14 +337,14 @@
       color: var(--text-primary);
     }
 
-    /* ОСНОВНЫЕ КАРТОЧКИ ПРИВИЛЕГИЙ */
+    /* ОСНОВНЫЕ КАРТОЧКИ ПРИВИЛЕГИЙ (ТОЛЬКО НАЗВАНИЕ И УПРАВЛЕНИЕ) */
     .card {
       position: relative;
       background: var(--bg-surface);
       border: 1px solid var(--border-hairline);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
       border-radius: var(--r-card);
-      padding: 15px 16px;
+      padding: 15px 16px 13px;
       margin-bottom: 10px;
     }
     .card.exhausted {
@@ -376,48 +355,26 @@
       border-left: 3px solid var(--love);
     }
 
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      gap: 8px;
-    }
-    .card-tag {
-      font-size: 10.5px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--ice);
-    }
-    .card-badge {
-      font-size: 10px;
-      font-weight: 500;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: var(--text-secondary);
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-hairline);
-      padding: 2px 7px;
-      border-radius: var(--r-tag);
-    }
-
     .card-title {
       font-family: 'Manrope', sans-serif;
-      font-size: 17px;
+      font-size: 18px;
       font-weight: 700;
       letter-spacing: -0.01em;
       color: var(--text-primary);
-      margin-bottom: 5px;
+      margin-bottom: 12px;
     }
-    .card.active-item .card-title {
-      padding-right: 122px;
+    .card.active-item .card-title,
+    .card.archived-item .card-title {
+      padding-right: 126px;
+      min-height: 28px;
+      display: flex;
+      align-items: center;
     }
-    .card-rule {
-      font-size: 13.5px;
-      color: var(--text-secondary);
-      line-height: 1.45;
-      margin-bottom: 14px;
+    .card.archived-item .card-title {
+      margin-bottom: 0;
+    }
+    .card.archived-item.has-detail .card-title {
+      margin-bottom: 10px;
     }
 
     /* ВЫБРАННОЕ УСЛОВИЕ ДЛЯ ДЖОКЕРА И VIP */
@@ -445,7 +402,7 @@
     .progress-bar {
       display: flex;
       gap: 3px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .segment {
       height: 3px;
@@ -473,6 +430,9 @@
     .count-text b {
       color: var(--text-primary);
       font-weight: 600;
+    }
+    .count-text.unlimited b {
+      color: var(--ice-bright);
     }
     .actions-row {
       display: flex;
@@ -521,11 +481,11 @@
       padding: 8px 12px;
     }
 
-    /* СТРОГИЙ ОТТИСК «С ОГРОМНОЙ ЛЮБОВЬЮ» */
+    /* ОТТИСК «С ОГРОМНОЙ ЛЮБОВЬЮ» */
     .love-stamp {
       position: absolute;
       right: 14px;
-      top: 14px;
+      top: 12px;
       border: 1.5px solid var(--love);
       background: rgba(6, 11, 22, 0.94);
       color: var(--love);
@@ -843,10 +803,18 @@
     }
 
     function getCardStats(card) {
-      const total = card.limit + (state.bonusLimits[card.id] || 0);
+      if (card.unlimited) {
+        return {
+          total: Infinity,
+          used: state.usedCounts[card.id] || 0,
+          left: Infinity,
+          unlimited: true
+        };
+      }
+      const total = (card.limit || 0) + (state.bonusLimits[card.id] || 0);
       const used = state.usedCounts[card.id] || 0;
       const left = Math.max(0, total - used);
-      return { total, used, left };
+      return { total, used, left, unlimited: false };
     }
 
     function renderAll() {
@@ -854,8 +822,13 @@
       document.getElementById("seasonBadge").textContent = CFG.SEASON_LABEL;
 
       let totalLeft = 0;
-      CFG.CARDS.forEach(c => totalLeft += getCardStats(c).left);
-      document.getElementById("totalRemaining").textContent = totalLeft;
+      let hasUnlimited = false;
+      CFG.CARDS.forEach(c => {
+        const stats = getCardStats(c);
+        if (stats.unlimited) hasUnlimited = true;
+        else totalLeft += stats.left;
+      });
+      document.getElementById("totalRemaining").textContent = hasUnlimited ? `${totalLeft} + ∞` : totalLeft;
       document.getElementById("swapsRemaining").textContent = Math.max(0, CFG.SWAP_LIMIT - state.swapsUsed);
 
       renderActivePasses();
@@ -881,16 +854,13 @@
             <span class="love-stamp-main">С огромной любовью</span>
             <span class="love-stamp-time mono">${escapeHtml(item.activatedAt)}</span>
           </div>
-          <div class="card-top">
-            <span class="card-tag mono">${escapeHtml(item.tag)}</span>
-          </div>
           <div class="card-title">${escapeHtml(item.title)}</div>
           ${item.customDetail ? `
             <div class="custom-detail">
               <span class="mono">${escapeHtml(item.customLabel || "Детали")}</span>
               ${escapeHtml(item.customDetail)}
             </div>
-          ` : `<div class="card-rule" style="margin-bottom: 12px;">${escapeHtml(item.rule || "")}</div>`}
+          ` : ""}
           <div class="card-footer">
             <span class="count-text mono">Ждёт исполнения</span>
             <button class="btn-primary" onclick="archivePass('${item.uid}')">Готово</button>
@@ -904,18 +874,17 @@
       const featured = CFG.CARDS.filter(c => c.featured);
 
       grid.innerHTML = featured.map(card => {
-        const { total, left } = getCardStats(card);
+        const { total, left, unlimited } = getCardStats(card);
+        const isExhausted = !unlimited && left === 0;
+        const countLabel = unlimited ? `<b>Безлимит</b>` : `Осталось: <b>${left} / ${total}</b>`;
+
         return `
-          <div class="featured-card ${left === 0 ? "exhausted" : ""}">
-            <div>
-              <span class="featured-badge mono">${escapeHtml(card.badge)}</span>
-              <div class="featured-title">${escapeHtml(card.title)}</div>
-              <div class="featured-rule">${escapeHtml(card.rule)}</div>
-            </div>
+          <div class="featured-card ${isExhausted ? "exhausted" : ""}">
+            <div class="featured-title">${escapeHtml(card.title)}</div>
             <div class="featured-bottom">
-              <div class="featured-count mono">Осталось: <b>${left} / ${total}</b></div>
-              <button class="btn-primary btn-full" ${left === 0 ? "disabled" : ""} onclick="openActivateModal('${card.id}')">
-                ${left === 0 ? "Использовано" : "Активировать"}
+              <div class="featured-count mono">${countLabel}</div>
+              <button class="btn-primary btn-full" ${isExhausted ? "disabled" : ""} onclick="openActivateModal('${card.id}')">
+                ${isExhausted ? "Использовано" : "Активировать"}
               </button>
             </div>
           </div>
@@ -972,21 +941,18 @@
           return;
         }
         container.innerHTML = state.archivePasses.map(item => `
-          <div class="card" style="opacity: 0.78;">
+          <div class="card archived-item ${item.customDetail ? "has-detail" : ""}" style="opacity: 0.78;">
             <div class="love-stamp archived">
               <span class="love-stamp-main">Исполнено с любовью</span>
               <span class="love-stamp-time mono">${escapeHtml(item.activatedAt)}</span>
             </div>
-            <div class="card-top">
-              <span class="card-tag mono">${escapeHtml(item.tag)}</span>
-            </div>
-            <div class="card-title" style="padding-right: 122px;">${escapeHtml(item.title)}</div>
+            <div class="card-title">${escapeHtml(item.title)}</div>
             ${item.customDetail ? `
               <div class="custom-detail" style="margin-bottom: 0;">
                 <span class="mono">${escapeHtml(item.customLabel || "Детали")}</span>
                 ${escapeHtml(item.customDetail)}
               </div>
-            ` : `<div class="card-rule" style="margin-bottom: 0;">${escapeHtml(item.rule || "")}</div>`}
+            ` : ""}
           </div>
         `).join("");
         return;
@@ -996,26 +962,29 @@
       const canSwapGlobal = state.swapsUsed < CFG.SWAP_LIMIT;
 
       container.innerHTML = regular.map(card => {
-        const { total, left } = getCardStats(card);
-        const segments = Array.from({ length: total }, (_, i) =>
-          `<div class="segment ${i < left ? "filled" : ""}"></div>`
-        ).join("");
+        const { total, left, unlimited } = getCardStats(card);
+        const isExhausted = !unlimited && left === 0;
+
+        const segments = unlimited
+          ? `<div class="segment filled"></div>`
+          : Array.from({ length: total }, (_, i) =>
+              `<div class="segment ${i < left ? "filled" : ""}"></div>`
+            ).join("");
+
+        const countHtml = unlimited
+          ? `<div class="count-text unlimited mono"><b>Безлимит</b></div>`
+          : `<div class="count-text mono">Осталось: <b>${left} / ${total}</b></div>`;
 
         return `
-          <div class="card ${left === 0 ? "exhausted" : ""}">
-            <div class="card-top">
-              <span class="card-tag mono">${escapeHtml(card.tag)}</span>
-              <span class="card-badge mono">${escapeHtml(card.badge)}</span>
-            </div>
+          <div class="card ${isExhausted ? "exhausted" : ""}">
             <div class="card-title">${escapeHtml(card.title)}</div>
-            <div class="card-rule">${escapeHtml(card.rule)}</div>
             <div class="progress-bar">${segments}</div>
             <div class="card-footer">
-              <div class="count-text mono">Осталось: <b>${left} / ${total}</b></div>
+              ${countHtml}
               <div class="actions-row">
-                ${left > 0 && canSwapGlobal ? `<button class="btn-secondary" onclick="openSwapModal('${card.id}')">Обмен</button>` : ""}
-                <button class="btn-primary" ${left === 0 ? "disabled" : ""} onclick="openActivateModal('${card.id}')">
-                  ${left === 0 ? "Исчерпано" : "Активировать"}
+                ${!unlimited && left > 0 && canSwapGlobal ? `<button class="btn-secondary" onclick="openSwapModal('${card.id}')">Обмен</button>` : ""}
+                <button class="btn-primary" ${isExhausted ? "disabled" : ""} onclick="openActivateModal('${card.id}')">
+                  ${isExhausted ? "Исчерпано" : "Активировать"}
                 </button>
               </div>
             </div>
@@ -1029,7 +998,9 @@
 
     function openActivateModal(cardId) {
       const card = CFG.CARDS.find(c => c.id === cardId);
-      if (!card || getCardStats(card).left <= 0) return;
+      if (!card) return;
+      const stats = getCardStats(card);
+      if (!stats.unlimited && stats.left <= 0) return;
 
       haptic("light");
       selectedJokerOption = null;
@@ -1068,7 +1039,7 @@
         sheet.innerHTML = `
           <div class="sheet-handle"></div>
           <h3>${escapeHtml(card.title)}</h3>
-          <p>${escapeHtml(card.rule)}</p>
+          <p>Активировать эту привилегию сейчас?</p>
           <div class="sheet-actions">
             <button class="btn-secondary" onclick="closeSheet()">Отмена</button>
             <button class="btn-primary" onclick="confirmActivation('${card.id}')">Активировать</button>
@@ -1116,8 +1087,6 @@
         uid: String(Date.now()),
         cardId: card.id,
         title: card.title,
-        tag: card.tag,
-        rule: card.rule,
         customLabel,
         customDetail,
         activatedAt: formatNow()
@@ -1142,7 +1111,7 @@
     function openSwapModal(sourceId) {
       haptic("light");
       const source = CFG.CARDS.find(c => c.id === sourceId);
-      const targets = CFG.CARDS.filter(c => c.id !== sourceId && c.type !== "vip");
+      const targets = CFG.CARDS.filter(c => c.id !== sourceId && c.type !== "vip" && !c.unlimited);
       selectedSwapTarget = null;
 
       document.getElementById("sheetContent").innerHTML = `
@@ -1188,7 +1157,7 @@
       if (state.bonusMonths[monthKey]) return;
 
       haptic("success");
-      const pool = CFG.CARDS.filter(c => c.type === "standard");
+      const pool = CFG.CARDS.filter(c => c.type === "standard" && !c.unlimited);
       const won = pool[Math.floor(Math.random() * pool.length)];
 
       state.bonusMonths[monthKey] = won.id;
