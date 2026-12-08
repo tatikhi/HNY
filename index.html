@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Eternal Love</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="./config.js?v=4"></script>
+  <script src="./config.js?v=6"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      /* Палитра: Морозный сапфир */
+      /* Базовые значения (переопределяются автоматически из config.js по дате) */
       --bg-base: #060B16;
       --bg-surface: #0C1526;
       --bg-elevated: #132038;
@@ -19,10 +19,12 @@
       --border-strong: rgba(125, 211, 252, 0.32);
       --text-primary: #F1F6FC;
       --text-secondary: #8397B5;
-      --ice: #7DD3FC;
-      --ice-bright: #BAE6FD;
-      --ice-tint: rgba(125, 211, 252, 0.10);
+      --accent: #7DD3FC;
+      --accent-bright: #BAE6FD;
+      --accent-tint: rgba(125, 211, 252, 0.10);
+      --btn-text: #060B16;
       --love: #FB7185;
+      --particle-color: #E0F2FE;
 
       /* Строгие радиусы */
       --r-card: 6px;
@@ -46,6 +48,7 @@
       line-height: 1.45;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
     .mono {
@@ -53,26 +56,41 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Кристальный снег поверх интерфейса */
-    .snow-layer {
+    /* СЛОЙ ФОНОВЫХ ЧАСТИЦ (СНЕГ ИЛИ ПРАЗДНИЧНЫЕ ИСКРЫ) */
+    .particles-layer {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 50;
       overflow: hidden;
     }
-    .snowflake {
+    .particle-snow {
       position: absolute;
       top: -10px;
-      background: #E0F2FE;
+      background: var(--particle-color);
       border-radius: 50%;
-      box-shadow: 0 0 5px rgba(125, 211, 252, 0.5);
+      box-shadow: 0 0 5px var(--accent);
       animation: fall linear infinite;
     }
     @keyframes fall {
       0% { transform: translate3d(0, -10px, 0); }
       50% { transform: translate3d(10px, 52vh, 0); }
       100% { transform: translate3d(-6px, 105vh, 0); }
+    }
+
+    .particle-spark {
+      position: absolute;
+      bottom: -10px;
+      background: var(--particle-color);
+      border-radius: 50%;
+      box-shadow: 0 0 6px var(--accent);
+      animation: rise linear infinite;
+    }
+    @keyframes rise {
+      0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0; }
+      20% { opacity: 0.65; }
+      80% { opacity: 0.4; }
+      100% { transform: translate3d(-8px, -105vh, 0) scale(0.5); opacity: 0; }
     }
 
     .app-wrap {
@@ -97,7 +115,7 @@
       font-weight: 600;
       letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: var(--ice);
+      color: var(--accent);
       margin-bottom: 6px;
     }
     .app-title {
@@ -137,27 +155,46 @@
     .counter-cell strong {
       font-size: 15px;
       font-weight: 600;
-      color: var(--ice-bright);
+      color: var(--accent-bright);
     }
 
     /* ПАНЕЛЬ ТЕСТИРОВАНИЯ (ВИДНА ТОЛЬКО ТЕБЕ) */
     .admin-bar {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      background: var(--ice-tint);
+      gap: 8px;
+      background: var(--accent-tint);
       border: 1px solid var(--border-strong);
       border-radius: var(--r-btn);
-      padding: 8px 12px;
+      padding: 8px 10px;
       margin-bottom: 18px;
-      font-size: 12px;
-      color: var(--ice-bright);
+      font-size: 11.5px;
+      color: var(--accent-bright);
+    }
+    .admin-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
+    .theme-select {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 4px 8px;
+      border-radius: var(--r-tag);
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      outline: none;
     }
     .btn-reset {
       background: var(--bg-surface);
       border: 1px solid var(--border-strong);
       color: var(--text-primary);
-      padding: 4px 10px;
+      padding: 4px 9px;
       border-radius: var(--r-tag);
       font-family: 'Inter', sans-serif;
       font-size: 11px;
@@ -240,7 +277,7 @@
     .bonus-card {
       background: var(--bg-surface);
       border: 1px solid var(--border-strong);
-      border-left: 3px solid var(--ice);
+      border-left: 3px solid var(--accent);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
       border-radius: var(--r-card);
       padding: 14px 16px;
@@ -269,7 +306,7 @@
       font-weight: 600;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: var(--ice);
+      color: var(--accent);
       margin-bottom: 4px;
     }
     .bonus-card.depleted .bonus-pill {
@@ -289,9 +326,9 @@
     .bonus-action-box {
       padding: 6px 10px;
       border-radius: var(--r-btn);
-      background: var(--ice-tint);
+      background: var(--accent-tint);
       border: 1px solid var(--border-strong);
-      color: var(--ice-bright);
+      color: var(--accent-bright);
       font-size: 11px;
       font-weight: 600;
       letter-spacing: 0.04em;
@@ -337,7 +374,7 @@
       color: var(--text-primary);
     }
 
-    /* ОСНОВНЫЕ КАРТОЧКИ ПРИВИЛЕГИЙ (ТОЛЬКО НАЗВАНИЕ И УПРАВЛЕНИЕ) */
+    /* ОСНОВНЫЕ КАРТОЧКИ ПРИВИЛЕГИЙ */
     .card {
       position: relative;
       background: var(--bg-surface);
@@ -381,7 +418,7 @@
     .custom-detail {
       background: var(--bg-elevated);
       border: 1px solid var(--border-hairline);
-      border-left: 2px solid var(--ice);
+      border-left: 2px solid var(--accent);
       border-radius: var(--r-btn);
       padding: 9px 12px;
       margin-bottom: 12px;
@@ -394,7 +431,7 @@
       font-weight: 600;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: var(--ice);
+      color: var(--accent);
       margin-bottom: 3px;
     }
 
@@ -411,7 +448,7 @@
       background: var(--bg-elevated);
     }
     .segment.filled {
-      background: var(--ice);
+      background: var(--accent);
     }
 
     /* НИЖНЯЯ ПАНЕЛЬ КАРТОЧКИ */
@@ -432,7 +469,7 @@
       font-weight: 600;
     }
     .count-text.unlimited b {
-      color: var(--ice-bright);
+      color: var(--accent-bright);
     }
     .actions-row {
       display: flex;
@@ -452,13 +489,13 @@
       transition: 0.15s ease;
     }
     .btn-secondary:active {
-      border-color: var(--ice);
+      border-color: var(--accent);
       color: var(--text-primary);
     }
 
     .btn-primary {
-      background: var(--ice-bright);
-      color: #060B16;
+      background: var(--accent-bright);
+      color: var(--btn-text);
       border: none;
       padding: 7px 14px;
       border-radius: var(--r-btn);
@@ -487,7 +524,7 @@
       right: 14px;
       top: 12px;
       border: 1.5px solid var(--love);
-      background: rgba(6, 11, 22, 0.94);
+      background: var(--bg-base);
       color: var(--love);
       padding: 4px 8px;
       border-radius: var(--r-tag);
@@ -564,7 +601,7 @@
     .sheet-handle {
       width: 32px;
       height: 3px;
-      background: rgba(125, 211, 252, 0.25);
+      background: var(--border-strong);
       border-radius: 1px;
       margin: 0 auto 16px;
     }
@@ -601,9 +638,9 @@
       cursor: pointer;
     }
     .option-btn.selected {
-      border-color: var(--ice);
-      background: var(--ice-tint);
-      color: var(--ice-bright);
+      border-color: var(--accent);
+      background: var(--accent-tint);
+      color: var(--accent-bright);
       font-weight: 600;
     }
 
@@ -622,7 +659,7 @@
       outline: none;
     }
     .vip-input:focus {
-      border-color: var(--ice);
+      border-color: var(--accent);
     }
 
     .sheet-actions {
@@ -639,7 +676,7 @@
 </head>
 <body>
 
-  <div class="snow-layer" id="snowLayer"></div>
+  <div class="particles-layer" id="particlesLayer"></div>
 
   <div class="app-wrap">
     <!-- ШАПКА -->
@@ -662,8 +699,11 @@
 
     <!-- ПАНЕЛЬ ТЕСТИРОВАНИЯ (ВИДНА ТОЛЬКО ТЕБЕ) -->
     <div class="admin-bar" id="adminBar" style="display: none;">
-      <span>Режим теста • Видно только тебе</span>
-      <button class="btn-reset" onclick="resetDemoState()">Сбросить тест</button>
+      <span>Тест</span>
+      <div class="admin-controls">
+        <select class="theme-select" id="themePreviewSelect" onchange="handleThemePreview(this.value)"></select>
+        <button class="btn-reset" onclick="resetDemoState()">Сброс</button>
+      </div>
     </div>
 
     <!-- АКТИВНЫЕ ЖЕЛАНИЯ -->
@@ -707,14 +747,13 @@
   <script>
     const CFG = window.PASS_CONFIG;
     let currentTab = "ALL";
+    let forcedThemeKey = null;
 
     /* Интеграция с Telegram WebApp */
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
       tg.ready();
       tg.expand();
-      if (tg.setHeaderColor) tg.setHeaderColor("#060B16");
-      if (tg.setBackgroundColor) tg.setBackgroundColor("#060B16");
     }
 
     /* Проверка доступа: тестовый режим только для ADMIN_IDS */
@@ -723,7 +762,9 @@
 
     if (isAdmin) {
       CFG.STORAGE_KEY = CFG.STORAGE_KEY + "_test";
-      document.getElementById("adminBar").style.display = "flex";
+      const adminBar = document.getElementById("adminBar");
+      adminBar.style.display = "flex";
+      initThemePreviewSelect();
     }
 
     let state = loadState();
@@ -734,20 +775,103 @@
       else tg.HapticFeedback.impactOccurred("light");
     }
 
-    /* Новогодний снег поверх интерфейса */
-    function initSnow() {
-      const layer = document.getElementById("snowLayer");
-      for (let i = 0; i < 28; i++) {
-        const flake = document.createElement("div");
-        flake.className = "snowflake";
+    /* Определение темы по текущей дате */
+    function parseMonthDay(str) {
+      const [m, d] = str.split("-").map(Number);
+      return m * 100 + d;
+    }
+
+    function isDateInSpec(curVal, spec) {
+      if (spec.includes("..")) {
+        const [startStr, endStr] = spec.split("..");
+        const start = parseMonthDay(startStr);
+        const end = parseMonthDay(endStr);
+        if (start <= end) return curVal >= start && curVal <= end;
+        return curVal >= start || curVal <= end;
+      }
+      return curVal === parseMonthDay(spec);
+    }
+
+    function resolveActiveThemeKey() {
+      if (forcedThemeKey && CFG.THEMES[forcedThemeKey]) return forcedThemeKey;
+
+      const now = new Date();
+      const curVal = (now.getMonth() + 1) * 100 + now.getDate();
+
+      if (Array.isArray(CFG.HOLIDAY_DATES)) {
+        for (const item of CFG.HOLIDAY_DATES) {
+          if (isDateInSpec(curVal, item.date) && CFG.THEMES[item.theme]) {
+            return item.theme;
+          }
+        }
+      }
+
+      if (Array.isArray(CFG.SEASON_RANGES)) {
+        for (const item of CFG.SEASON_RANGES) {
+          if (isDateInSpec(curVal, item.range) && CFG.THEMES[item.theme]) {
+            return item.theme;
+          }
+        }
+      }
+
+      return "new_year";
+    }
+
+    function applyTheme() {
+      const key = resolveActiveThemeKey();
+      const theme = CFG.THEMES[key] || Object.values(CFG.THEMES)[0];
+
+      Object.entries(theme.vars).forEach(([cssVar, val]) => {
+        document.documentElement.style.setProperty(cssVar, val);
+      });
+
+      document.getElementById("seasonBadge").textContent = theme.label;
+
+      if (tg && theme.vars["--bg-base"]) {
+        if (tg.setHeaderColor) tg.setHeaderColor(theme.vars["--bg-base"]);
+        if (tg.setBackgroundColor) tg.setBackgroundColor(theme.vars["--bg-base"]);
+      }
+
+      renderParticles(theme.particles);
+    }
+
+    function initThemePreviewSelect() {
+      const select = document.getElementById("themePreviewSelect");
+      const options = [`<option value="">Авто (по дате)</option>`];
+      Object.entries(CFG.THEMES).forEach(([key, theme]) => {
+        options.push(`<option value="${key}">${escapeHtml(theme.name)}</option>`);
+      });
+      select.innerHTML = options.join("");
+    }
+
+    function handleThemePreview(val) {
+      forcedThemeKey = val || null;
+      applyTheme();
+    }
+
+    /* Отрисовка снега или праздничных искр */
+    let activeParticleMode = null;
+
+    function renderParticles(mode) {
+      if (activeParticleMode === mode) return;
+      activeParticleMode = mode;
+
+      const layer = document.getElementById("particlesLayer");
+      layer.innerHTML = "";
+      if (!mode || mode === "none") return;
+
+      const count = mode === "snow" ? 28 : 22;
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("div");
+        el.className = mode === "snow" ? "particle-snow" : "particle-spark";
         const size = (Math.random() * 2.5 + 1.8).toFixed(1) + "px";
-        flake.style.width = size;
-        flake.style.height = size;
-        flake.style.opacity = (Math.random() * 0.35 + 0.25).toFixed(2);
-        flake.style.left = Math.random() * 100 + "vw";
-        flake.style.animationDuration = (Math.random() * 9 + 10).toFixed(1) + "s";
-        flake.style.animationDelay = (-Math.random() * 15).toFixed(1) + "s";
-        layer.appendChild(flake);
+        el.style.width = size;
+        el.style.height = size;
+        el.style.opacity = (Math.random() * 0.35 + 0.25).toFixed(2);
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.animationDuration = (Math.random() * 9 + 10).toFixed(1) + "s";
+        el.style.animationDelay = (-Math.random() * 15).toFixed(1) + "s";
+        layer.appendChild(el);
       }
     }
 
@@ -819,7 +943,7 @@
 
     function renderAll() {
       document.getElementById("appTitle").textContent = CFG.APP_TITLE;
-      document.getElementById("seasonBadge").textContent = CFG.SEASON_LABEL;
+      applyTheme();
 
       let totalLeft = 0;
       let hasUnlimited = false;
@@ -1187,7 +1311,6 @@
       if (e.target.id === "sheetBackdrop") closeSheet();
     }
 
-    initSnow();
     renderAll();
   </script>
 </body>
