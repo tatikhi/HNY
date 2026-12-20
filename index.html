@@ -1,1317 +1,1220 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Eternal Love</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="./config.js?v=6"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      /* Базовые значения (переопределяются автоматически из config.js по дате) */
       --bg-base: #060B16;
-      --bg-surface: #0C1526;
-      --bg-elevated: #132038;
-      --border-hairline: rgba(125, 211, 252, 0.13);
-      --border-strong: rgba(125, 211, 252, 0.32);
+      --bg-surface: rgba(12, 21, 38, 0.78);
+      --bg-elevated: rgba(19, 32, 56, 0.86);
+      --border-hairline: rgba(125, 211, 252, 0.16);
+      --border-strong: rgba(125, 211, 252, 0.36);
       --text-primary: #F1F6FC;
       --text-secondary: #8397B5;
       --accent: #7DD3FC;
       --accent-bright: #BAE6FD;
-      --accent-tint: rgba(125, 211, 252, 0.10);
+      --accent-tint: rgba(125, 211, 252, 0.12);
       --btn-text: #060B16;
       --love: #FB7185;
       --particle-color: #E0F2FE;
-
-      /* Строгие радиусы */
-      --r-card: 6px;
-      --r-btn: 4px;
-      --r-tag: 2px;
     }
 
-    * {
-      box-sizing: border-box;
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
       margin: 0;
       padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      background-color: var(--bg-base);
+      min-height: 100%;
+      background: var(--bg-base);
       color: var(--text-primary);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      min-height: 100vh;
-      padding: 16px 16px calc(40px + env(safe-area-inset-bottom));
-      line-height: 1.45;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
-    .mono {
-      font-family: 'JetBrains Mono', monospace;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* СЛОЙ ФОНОВЫХ ЧАСТИЦ (СНЕГ ИЛИ ПРАЗДНИЧНЫЕ ИСКРЫ) */
-    .particles-layer {
+    .bg-stage {
       position: fixed;
       inset: 0;
+      z-index: 0;
       pointer-events: none;
-      z-index: 50;
       overflow: hidden;
-    }
-    .particle-snow {
-      position: absolute;
-      top: -10px;
-      background: var(--particle-color);
-      border-radius: 50%;
-      box-shadow: 0 0 5px var(--accent);
-      animation: fall linear infinite;
-    }
-    @keyframes fall {
-      0% { transform: translate3d(0, -10px, 0); }
-      50% { transform: translate3d(10px, 52vh, 0); }
-      100% { transform: translate3d(-6px, 105vh, 0); }
+      background: var(--bg-base);
     }
 
-    .particle-spark {
-      position: absolute;
-      bottom: -10px;
-      background: var(--particle-color);
-      border-radius: 50%;
-      box-shadow: 0 0 6px var(--accent);
-      animation: rise linear infinite;
+    .bg-canvas, .bg-svg-layer {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: none;
     }
-    @keyframes rise {
-      0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0; }
-      20% { opacity: 0.65; }
-      80% { opacity: 0.4; }
-      100% { transform: translate3d(-8px, -105vh, 0) scale(0.5); opacity: 0; }
+    .bg-canvas.active, .bg-svg-layer.active {
+      display: block;
     }
 
-    .app-wrap {
+    .app-shell {
       position: relative;
       z-index: 1;
-      max-width: 480px;
+      max-width: 460px;
       margin: 0 auto;
-    }
-
-    /* ШАПКА */
-    .header {
+      min-height: 100vh;
+      padding: 16px 16px 40px;
       display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      padding-bottom: 16px;
-      margin-bottom: 18px;
-      border-bottom: 1px solid var(--border-hairline);
-    }
-    .season-label {
-      display: inline-block;
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 6px;
-    }
-    .app-title {
-      font-family: 'Manrope', sans-serif;
-      font-size: 28px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      color: var(--text-primary);
-      line-height: 1;
+      flex-direction: column;
+      gap: 14px;
     }
 
-    /* СЧЁТЧИКИ */
-    .counters-strip {
-      display: flex;
-      align-items: center;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--r-btn);
-      padding: 6px 0;
-    }
-    .counter-cell {
-      padding: 2px 12px;
-      text-align: right;
-    }
-    .counter-cell:first-child {
-      border-right: 1px solid var(--border-hairline);
-    }
-    .counter-cell span {
-      display: block;
-      font-size: 9px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text-secondary);
-      margin-bottom: 2px;
-    }
-    .counter-cell strong {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--accent-bright);
-    }
-
-    /* ПАНЕЛЬ ТЕСТИРОВАНИЯ (ВИДНА ТОЛЬКО ТЕБЕ) */
     .admin-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
+      display: none;
       align-items: center;
       gap: 8px;
-      background: var(--accent-tint);
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--bg-elevated);
       border: 1px solid var(--border-strong);
-      border-radius: var(--r-btn);
-      padding: 8px 10px;
-      margin-bottom: 18px;
-      font-size: 11.5px;
-      color: var(--accent-bright);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-size: 12px;
     }
-    .admin-controls {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-left: auto;
-    }
-    .theme-select {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
+    .admin-bar.visible { display: flex; flex-wrap: wrap; }
+    .admin-bar select {
+      flex: 1;
+      min-width: 160px;
+      background: rgba(0, 0, 0, 0.35);
       color: var(--text-primary);
-      padding: 4px 8px;
-      border-radius: var(--r-tag);
-      font-family: 'Inter', sans-serif;
-      font-size: 11px;
-      font-weight: 500;
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
       outline: none;
     }
     .btn-reset {
-      background: var(--bg-surface);
+      background: var(--accent-tint);
+      color: var(--accent-bright);
       border: 1px solid var(--border-strong);
-      color: var(--text-primary);
-      padding: 4px 9px;
-      border-radius: var(--r-tag);
-      font-family: 'Inter', sans-serif;
-      font-size: 11px;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
 
-    /* ЗАГОЛОВКИ РАЗДЕЛОВ */
-    .section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
+    .hero {
+      text-align: center;
+      padding: 6px 4px 2px;
     }
-    .section-title {
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--text-secondary);
-    }
-
-    /* АКТИВНЫЕ ЖЕЛАНИЯ */
-    .active-section {
-      margin-bottom: 24px;
-      display: none;
-    }
-    .active-section .section-title {
-      color: var(--love);
-    }
-
-    /* ВЕРХНИЙ БЛОК: ДЖОКЕР И VIP */
-    .featured-section {
-      margin-bottom: 16px;
-    }
-    .featured-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .featured-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-      border-radius: var(--r-card);
-      padding: 15px 14px 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .featured-card.exhausted {
-      opacity: 0.45;
-      border-color: var(--border-hairline);
-    }
-    .featured-title {
-      font-family: 'Manrope', sans-serif;
-      font-size: 21px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--text-primary);
-      margin-bottom: 14px;
-    }
-    .featured-bottom {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border-hairline);
-    }
-    .featured-count {
-      font-size: 11.5px;
-      color: var(--text-secondary);
-    }
-    .featured-count b {
-      color: var(--text-primary);
-      font-weight: 600;
-    }
-
-    /* КАРТОЧКА БОНУСА */
-    .bonus-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      border-left: 3px solid var(--accent);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-      border-radius: var(--r-card);
-      padding: 14px 16px;
-      margin-bottom: 22px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      cursor: pointer;
-      transition: background-color 0.15s ease;
-    }
-    .bonus-card:active {
-      background: var(--bg-elevated);
-    }
-    .bonus-card.depleted {
-      border-color: var(--border-hairline);
-      border-left-color: var(--text-secondary);
-      cursor: default;
-    }
-    .bonus-card.depleted .bonus-info {
-      opacity: 0.55;
-    }
-    .bonus-pill {
+    .theme-pill {
       display: inline-block;
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: var(--accent);
+      color: var(--accent-bright);
+      background: var(--accent-tint);
+      border: 1px solid var(--border-hairline);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      backdrop-filter: blur(8px);
+    }
+    .hero h1 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .active-ticket {
+      display: none;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 14px 16px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+    .active-ticket.visible { display: block; }
+    .active-ticket-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .active-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+    .love-stamp {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--love);
+      border: 1px solid var(--love);
+      padding: 2px 8px;
+      border-radius: 999px;
+      transform: rotate(-2deg);
+    }
+    .active-title {
+      font-size: 19px;
+      font-weight: 700;
+      margin: 0 0 10px;
+    }
+    .btn-done {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: var(--btn-text);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .chronograph-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 24px;
+      padding: 16px 14px 18px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.26);
+    }
+
+    .wheel-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .wheel-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    .hub-center {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 54%;
+      height: 54%;
+      border-radius: 50%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.28);
+      pointer-events: none;
+    }
+    .hub-cat {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--text-secondary);
+      font-weight: 700;
       margin-bottom: 4px;
     }
-    .bonus-card.depleted .bonus-pill {
-      color: var(--text-secondary);
-    }
-    .bonus-title {
-      font-family: 'Manrope', sans-serif;
-      font-size: 17px;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-      margin-bottom: 2px;
-    }
-    .bonus-sub {
-      font-size: 13px;
-      color: var(--text-secondary);
-    }
-    .bonus-action-box {
-      padding: 6px 10px;
-      border-radius: var(--r-btn);
-      background: var(--accent-tint);
-      border: 1px solid var(--border-strong);
-      color: var(--accent-bright);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      flex-shrink: 0;
-    }
-    .bonus-card.depleted .bonus-action-box {
-      background: transparent;
-      border-color: var(--border-hairline);
-      color: var(--text-secondary);
-    }
-
-    /* СЕГМЕНТИРОВАННЫЕ ВКЛАДКИ */
-    .tabs-bar {
-      display: flex;
-      gap: 4px;
-      background: var(--bg-surface);
-      padding: 4px;
-      border-radius: var(--r-card);
-      border: 1px solid var(--border-hairline);
-      margin-bottom: 14px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .tabs-bar::-webkit-scrollbar { display: none; }
-    .tab-btn {
-      flex: 1;
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--text-secondary);
-      font-family: 'Inter', sans-serif;
-      font-size: 12.5px;
-      font-weight: 600;
-      padding: 7px 10px;
-      border-radius: var(--r-btn);
-      white-space: nowrap;
-      cursor: pointer;
-      transition: 0.15s ease;
-    }
-    .tab-btn.active {
-      background: var(--bg-elevated);
-      border-color: var(--border-strong);
-      color: var(--text-primary);
-    }
-
-    /* ОСНОВНЫЕ КАРТОЧКИ ПРИВИЛЕГИЙ */
-    .card {
-      position: relative;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-hairline);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-      border-radius: var(--r-card);
-      padding: 15px 16px 13px;
-      margin-bottom: 10px;
-    }
-    .card.exhausted {
-      opacity: 0.42;
-    }
-    .card.active-item {
-      border-color: rgba(251, 113, 133, 0.45);
-      border-left: 3px solid var(--love);
-    }
-
-    .card-title {
-      font-family: 'Manrope', sans-serif;
-      font-size: 18px;
+    .hub-title {
+      font-size: 16px;
       font-weight: 700;
-      letter-spacing: -0.01em;
-      color: var(--text-primary);
-      margin-bottom: 12px;
-    }
-    .card.active-item .card-title,
-    .card.archived-item .card-title {
-      padding-right: 126px;
-      min-height: 28px;
-      display: flex;
-      align-items: center;
-    }
-    .card.archived-item .card-title {
-      margin-bottom: 0;
-    }
-    .card.archived-item.has-detail .card-title {
-      margin-bottom: 10px;
-    }
-
-    /* ВЫБРАННОЕ УСЛОВИЕ ДЛЯ ДЖОКЕРА И VIP */
-    .custom-detail {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-hairline);
-      border-left: 2px solid var(--accent);
-      border-radius: var(--r-btn);
-      padding: 9px 12px;
-      margin-bottom: 12px;
-      font-size: 13.5px;
-      color: var(--text-primary);
-    }
-    .custom-detail span {
-      display: block;
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 3px;
-    }
-
-    /* СЕГМЕНТИРОВАННАЯ ШКАЛА ЗАРЯДОВ */
-    .progress-bar {
-      display: flex;
-      gap: 3px;
-      margin-bottom: 12px;
-    }
-    .segment {
-      height: 3px;
-      flex: 1;
-      border-radius: 1px;
-      background: var(--bg-elevated);
-    }
-    .segment.filled {
-      background: var(--accent);
-    }
-
-    /* НИЖНЯЯ ПАНЕЛЬ КАРТОЧКИ */
-    .card-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-top: 11px;
-      border-top: 1px solid var(--border-hairline);
-      gap: 8px;
-    }
-    .count-text {
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-    .count-text b {
-      color: var(--text-primary);
-      font-weight: 600;
-    }
-    .count-text.unlimited b {
-      color: var(--accent-bright);
-    }
-    .actions-row {
-      display: flex;
-      gap: 6px;
-    }
-
-    .btn-secondary {
-      background: transparent;
-      color: var(--text-secondary);
-      border: 1px solid var(--border-hairline);
-      padding: 7px 11px;
-      border-radius: var(--r-btn);
-      font-family: 'Inter', sans-serif;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.15s ease;
-    }
-    .btn-secondary:active {
-      border-color: var(--accent);
-      color: var(--text-primary);
-    }
-
-    .btn-primary {
-      background: var(--accent-bright);
-      color: var(--btn-text);
-      border: none;
-      padding: 7px 14px;
-      border-radius: var(--r-btn);
-      font-family: 'Inter', sans-serif;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: opacity 0.15s ease;
-    }
-    .btn-primary:active {
-      opacity: 0.85;
-    }
-    .btn-primary:disabled {
-      background: var(--bg-elevated);
-      color: var(--text-secondary);
-      cursor: default;
-    }
-    .btn-full {
-      width: 100%;
-      padding: 8px 12px;
-    }
-
-    /* ОТТИСК «С ОГРОМНОЙ ЛЮБОВЬЮ» */
-    .love-stamp {
-      position: absolute;
-      right: 14px;
-      top: 12px;
-      border: 1.5px solid var(--love);
-      background: var(--bg-base);
-      color: var(--love);
-      padding: 4px 8px;
-      border-radius: var(--r-tag);
-      text-align: center;
-      transform: rotate(-3deg);
-      pointer-events: none;
-      animation: stampPop 0.22s ease-out;
-    }
-    .love-stamp-main {
-      display: block;
-      font-family: 'Manrope', sans-serif;
-      font-size: 9.5px;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
       line-height: 1.2;
-    }
-    .love-stamp-time {
-      display: block;
-      font-size: 9.5px;
-      opacity: 0.85;
-      margin-top: 2px;
-    }
-    .love-stamp.archived {
-      border-color: rgba(131, 151, 181, 0.35);
-      color: var(--text-secondary);
-      animation: none;
-    }
-
-    @keyframes stampPop {
-      0% { transform: rotate(-6deg) scale(1.35); opacity: 0; }
-      100% { transform: rotate(-3deg) scale(1); opacity: 1; }
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 36px 20px;
-      background: var(--bg-surface);
-      border: 1px dashed var(--border-hairline);
-      border-radius: var(--r-card);
-      color: var(--text-secondary);
-      font-size: 13.5px;
-    }
-
-    /* МОДАЛЬНАЯ ШТОРКА */
-    .sheet-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(3, 6, 12, 0.82);
-      backdrop-filter: blur(4px);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      z-index: 100;
-    }
-    .sheet-backdrop.open {
-      display: flex;
-    }
-    .sheet-box {
-      width: 100%;
-      max-width: 480px;
-      max-height: 85vh;
-      overflow-y: auto;
-      background: var(--bg-surface);
-      border-top: 1px solid var(--border-strong);
-      border-radius: 10px 10px 0 0;
-      padding: 12px 18px calc(24px + env(safe-area-inset-bottom));
-      animation: slideUp 0.2s ease-out;
-    }
-    @keyframes slideUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
-    }
-    .sheet-handle {
-      width: 32px;
-      height: 3px;
-      background: var(--border-strong);
-      border-radius: 1px;
-      margin: 0 auto 16px;
-    }
-    .sheet-box h3 {
-      font-family: 'Manrope', sans-serif;
-      font-size: 19px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
       margin-bottom: 6px;
     }
-    .sheet-box p {
-      font-size: 13.5px;
-      color: var(--text-secondary);
-      margin-bottom: 16px;
+    .hub-pill {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--accent-bright);
+      background: var(--accent-tint);
+      border: 1px solid var(--border-hairline);
+      padding: 2px 8px;
+      border-radius: 999px;
     }
 
-    .option-list {
+    .wheel-controls {
       display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-bottom: 18px;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 10px;
     }
-    .option-btn {
-      width: 100%;
-      text-align: left;
-      background: var(--bg-elevated);
+    .nav-btn {
+      width: 44px;
+      height: 36px;
+      border-radius: 12px;
       border: 1px solid var(--border-hairline);
+      background: var(--bg-elevated);
       color: var(--text-primary);
-      padding: 11px 14px;
-      border-radius: var(--r-btn);
-      font-family: 'Inter', sans-serif;
-      font-size: 13.5px;
-      font-weight: 500;
+      font-size: 18px;
       cursor: pointer;
     }
-    .option-btn.selected {
-      border-color: var(--accent);
+
+    .ticket-card {
+      margin-top: 14px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .ticket-main {
+      padding: 14px 16px 12px;
+    }
+    .ticket-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+    .ticket-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .ticket-perf {
+      border-top: 1.5px dashed var(--border-strong);
+      padding: 10px 14px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(0, 0, 0, 0.14);
+    }
+    .swipe-track {
+      flex: 1;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border-hairline);
+      background: rgba(0, 0, 0, 0.22);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--text-secondary);
+      font-weight: 700;
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+    .swipe-knob {
+      position: absolute;
+      left: 3px;
+      top: 3px;
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      border: none;
       background: var(--accent-tint);
       color: var(--accent-bright);
-      font-weight: 600;
+      font-weight: 700;
+      cursor: pointer;
     }
-
-    .vip-input {
-      width: 100%;
-      min-height: 92px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--r-btn);
-      padding: 12px 14px;
-      color: var(--text-primary);
-      font-family: 'Inter', sans-serif;
+    .btn-activate {
+      height: 44px;
+      padding: 0 18px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: var(--btn-text);
       font-size: 14px;
-      resize: none;
-      margin-bottom: 18px;
-      outline: none;
-    }
-    .vip-input:focus {
-      border-color: var(--accent);
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
-    .sheet-actions {
-      display: flex;
-      gap: 8px;
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 20;
+      backdrop-filter: blur(12px);
     }
-    .sheet-actions button {
-      flex: 1;
-      padding: 12px;
-      font-size: 13.5px;
-      border-radius: var(--r-btn);
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
   </style>
 </head>
 <body>
+  <div class="bg-stage" id="bgStage">
+    <canvas id="spruceCanvas" class="bg-canvas"></canvas>
+    <svg id="snowSvg" class="bg-svg-layer" viewBox="0 0 400 844" preserveAspectRatio="xMidYMid slice"></svg>
+    <canvas id="fireCanvas" class="bg-canvas"></canvas>
+    <svg id="heartsSvg" class="bg-svg-layer" viewBox="0 0 400 844" preserveAspectRatio="xMidYMid slice"></svg>
+    <canvas id="fireworksCanvas" class="bg-canvas"></canvas>
+    <canvas id="springCanvas" class="bg-canvas"></canvas>
+    <canvas id="summerCanvas" class="bg-canvas"></canvas>
+    <canvas id="autumnCanvas" class="bg-canvas"></canvas>
+  </div>
 
-  <div class="particles-layer" id="particlesLayer"></div>
+  <main class="app-shell">
+    <div class="admin-bar" id="adminBar">
+      <span>Тест:</span>
+      <select id="themeSelect" aria-label="Выбор темы"></select>
+      <button class="btn-reset" id="resetBtn" type="button">Сброс</button>
+    </div>
 
-  <div class="app-wrap">
-    <!-- ШАПКА -->
-    <header class="header">
-      <div>
-        <div class="season-label mono" id="seasonBadge">НОВЫЙ ГОД 2027</div>
-        <h1 class="app-title" id="appTitle">Eternal Love</h1>
-      </div>
-      <div class="counters-strip">
-        <div class="counter-cell">
-          <span class="mono">Доступно</span>
-          <strong class="mono" id="totalRemaining">0</strong>
-        </div>
-        <div class="counter-cell">
-          <span class="mono">Обменов</span>
-          <strong class="mono" id="swapsRemaining">0</strong>
-        </div>
-      </div>
+    <header class="hero">
+      <div class="theme-pill" id="themePill">ЗИМА 2027</div>
+      <h1 id="appTitle">Eternal Love</h1>
     </header>
 
-    <!-- ПАНЕЛЬ ТЕСТИРОВАНИЯ (ВИДНА ТОЛЬКО ТЕБЕ) -->
-    <div class="admin-bar" id="adminBar" style="display: none;">
-      <span>Тест</span>
-      <div class="admin-controls">
-        <select class="theme-select" id="themePreviewSelect" onchange="handleThemePreview(this.value)"></select>
-        <button class="btn-reset" onclick="resetDemoState()">Сброс</button>
+    <section class="active-ticket" id="activeTicket">
+      <div class="active-ticket-top">
+        <span class="active-label">Активировано сейчас</span>
+        <span class="love-stamp">С огромной любовью</span>
       </div>
-    </div>
-
-    <!-- АКТИВНЫЕ ЖЕЛАНИЯ -->
-    <section class="active-section" id="activeSection">
-      <div class="section-header">
-        <span class="section-title mono">Активировано сейчас</span>
-      </div>
-      <div id="activeList"></div>
+      <div class="active-title" id="activeTitle"></div>
+      <button class="btn-done" id="doneBtn" type="button">Готово</button>
     </section>
 
-    <!-- ВЕРХНИЙ БЛОК: ДЖОКЕР И VIP -->
-    <section class="featured-section">
-      <div class="section-header">
-        <span class="section-title mono">Особые привилегии</span>
+    <section class="chronograph-card">
+      <div class="wheel-wrap" id="wheelWrap">
+        <svg class="wheel-svg" id="wheelSvg" viewBox="-170 -170 340 340"></svg>
+        <div class="hub-center">
+          <div class="hub-cat" id="hubCat">РЕЛАКС</div>
+          <div class="hub-title" id="hubTitle">Массаж спины</div>
+          <div class="hub-pill">БЕЗЛИМИТ ∞</div>
+        </div>
       </div>
-      <div class="featured-grid" id="featuredGrid"></div>
+
+      <div class="wheel-controls">
+        <button class="nav-btn" id="prevBtn" type="button" aria-label="Назад">‹</button>
+        <button class="nav-btn" id="nextBtn" type="button" aria-label="Вперёд">›</button>
+      </div>
+
+      <div class="ticket-card">
+        <div class="ticket-main">
+          <div class="ticket-meta">
+            <span id="ticketNum">№ 01 · БЕЗЛИМИТ</span>
+            <span id="ticketCat">РЕЛАКС</span>
+          </div>
+          <h2 class="ticket-title" id="ticketTitle">Массаж спины</h2>
+        </div>
+        <div class="ticket-perf">
+          <div class="swipe-track" id="swipeTrack">
+            <span>СВАЙП ВПРАВО</span>
+            <button class="swipe-knob" id="swipeKnob" type="button" aria-label="Свайп">»</button>
+          </div>
+          <button class="btn-activate" id="activateBtn" type="button">Активировать</button>
+        </div>
+      </div>
     </section>
+  </main>
 
-    <!-- БОНУС -->
-    <div class="bonus-card" id="bonusCard" onclick="openBonusModal()">
-      <div class="bonus-info">
-        <div class="bonus-pill mono" id="bonusStatusTag">Доступно в этом месяце</div>
-        <div class="bonus-title" id="bonusTitle">Бонус</div>
-        <div class="bonus-sub" id="bonusSub">Один сюрприз в дополнении к указанным ниже</div>
-      </div>
-      <div class="bonus-action-box mono" id="bonusActionBox">Открыть</div>
-    </div>
+  <div class="toast" id="toast"></div>
 
-    <!-- ВКЛАДКИ КАТЕГОРИЙ -->
-    <nav class="tabs-bar" id="tabsBar"></nav>
-
-    <!-- СПИСОК КАРТОЧЕК -->
-    <main id="cardsContainer"></main>
-  </div>
-
-  <!-- BOTTOM SHEET МОДАЛКА -->
-  <div class="sheet-backdrop" id="sheetBackdrop" onclick="handleBackdropClick(event)">
-    <div class="sheet-box" id="sheetContent"></div>
-  </div>
-
+  <script src="config.js"></script>
   <script>
-    const CFG = window.PASS_CONFIG;
-    let currentTab = "ALL";
-    let forcedThemeKey = null;
+    (function () {
+      "use strict";
+      const CFG = window.PASS_CONFIG;
+      if (!CFG) return;
 
-    /* Интеграция с Telegram WebApp */
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-    }
+      const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+      if (tg) {
+        try { tg.ready(); tg.expand(); } catch (_) {}
+      }
 
-    /* Проверка доступа: тестовый режим только для ADMIN_IDS */
-    const tgUserId = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : null;
-    const isAdmin = Array.isArray(CFG.ADMIN_IDS) && CFG.ADMIN_IDS.includes(Number(tgUserId));
+      const tgUserId = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? Number(tg.initDataUnsafe.user.id) : null;
+      const isTestParam = new URLSearchParams(window.location.search).get("test") === "1";
+      const isAdmin = (Array.isArray(CFG.ADMIN_IDS) && tgUserId && CFG.ADMIN_IDS.includes(tgUserId)) || isTestParam;
 
-    if (isAdmin) {
-      CFG.STORAGE_KEY = CFG.STORAGE_KEY + "_test";
+      const storageKey = isAdmin ? CFG.STORAGE_KEY + "_test" : CFG.STORAGE_KEY;
       const adminBar = document.getElementById("adminBar");
-      adminBar.style.display = "flex";
-      initThemePreviewSelect();
-    }
+      const themeSelect = document.getElementById("themeSelect");
+      if (isAdmin) adminBar.classList.add("visible");
 
-    let state = loadState();
-
-    function haptic(type) {
-      if (!tg || !tg.HapticFeedback) return;
-      if (type === "success") tg.HapticFeedback.notificationOccurred("success");
-      else tg.HapticFeedback.impactOccurred("light");
-    }
-
-    /* Определение темы по текущей дате */
-    function parseMonthDay(str) {
-      const [m, d] = str.split("-").map(Number);
-      return m * 100 + d;
-    }
-
-    function isDateInSpec(curVal, spec) {
-      if (spec.includes("..")) {
-        const [startStr, endStr] = spec.split("..");
-        const start = parseMonthDay(startStr);
-        const end = parseMonthDay(endStr);
-        if (start <= end) return curVal >= start && curVal <= end;
-        return curVal >= start || curVal <= end;
+      function parseMMDD(str) {
+        const [m, d] = str.split("-").map(Number);
+        return m * 100 + d;
       }
-      return curVal === parseMonthDay(spec);
-    }
 
-    function resolveActiveThemeKey() {
-      if (forcedThemeKey && CFG.THEMES[forcedThemeKey]) return forcedThemeKey;
-
-      const now = new Date();
-      const curVal = (now.getMonth() + 1) * 100 + now.getDate();
-
-      if (Array.isArray(CFG.HOLIDAY_DATES)) {
-        for (const item of CFG.HOLIDAY_DATES) {
-          if (isDateInSpec(curVal, item.date) && CFG.THEMES[item.theme]) {
-            return item.theme;
+      function resolveThemeByDate(now = new Date()) {
+        const mmdd = (now.getMonth() + 1) * 100 + now.getDate();
+        for (const h of CFG.HOLIDAY_DATES || []) {
+          if (parseMMDD(h.date) === mmdd) return h.theme;
+        }
+        for (const s of CFG.SEASON_RANGES || []) {
+          const [startStr, endStr] = s.range.split("..");
+          const start = parseMMDD(startStr);
+          const end = parseMMDD(endStr);
+          if (start <= end) {
+            if (mmdd >= start && mmdd <= end) return s.theme;
+          } else {
+            if (mmdd >= start || mmdd <= end) return s.theme;
           }
         }
+        return "winter";
       }
 
-      if (Array.isArray(CFG.SEASON_RANGES)) {
-        for (const item of CFG.SEASON_RANGES) {
-          if (isDateInSpec(curVal, item.range) && CFG.THEMES[item.theme]) {
-            return item.theme;
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(storageKey);
+          if (raw) return JSON.parse(raw);
+        } catch (_) {}
+        return { selectedIndex: 0, activeItem: null, mode: "auto" };
+      }
+
+      let state = loadState();
+      function saveState() {
+        try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch (_) {}
+      }
+
+      function showToast(text) {
+        const el = document.getElementById("toast");
+        el.textContent = text;
+        el.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove("show"), 2000);
+      }
+
+      // Populate theme selector
+      const autoOpt = document.createElement("option");
+      autoOpt.value = "auto";
+      autoOpt.textContent = "Авто (по дате)";
+      themeSelect.appendChild(autoOpt);
+
+      Object.entries(CFG.THEMES).forEach(([key, t]) => {
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.textContent = t.name;
+        themeSelect.appendChild(opt);
+      });
+      themeSelect.value = state.mode || "auto";
+
+      // Unified ThemeEffects Controller
+      const ThemeEffects = (function () {
+        let rafId = null;
+        let activeEngine = null;
+        let resizeHandler = null;
+        let tapHandler = null;
+
+        function stopAll() {
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
           }
+          if (resizeHandler) {
+            window.removeEventListener("resize", resizeHandler);
+            resizeHandler = null;
+          }
+          if (tapHandler) {
+            document.removeEventListener("pointerdown", tapHandler);
+            tapHandler = null;
+          }
+          document.querySelectorAll(".bg-canvas, .bg-svg-layer").forEach(el => el.classList.remove("active"));
+          activeEngine = null;
         }
-      }
 
-      return "new_year";
-    }
+        function sizeCanvas(canvas) {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const w = window.innerWidth;
+          const h = window.innerHeight;
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+          const ctx = canvas.getContext("2d");
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          return { ctx, w, h };
+        }
 
-    function applyTheme() {
-      const key = resolveActiveThemeKey();
-      const theme = CFG.THEMES[key] || Object.values(CFG.THEMES)[0];
+        function startSpruce() {
+          const canvas = document.getElementById("spruceCanvas");
+          canvas.classList.add("active");
+          let { ctx, w, h } = sizeCanvas(canvas);
+          resizeHandler = () => { ({ ctx, w, h } = sizeCanvas(canvas)); };
+          window.addEventListener("resize", resizeHandler);
 
-      Object.entries(theme.vars).forEach(([cssVar, val]) => {
-        document.documentElement.style.setProperty(cssVar, val);
-      });
+          const needles = [];
+          const seed = (n) => ((Math.sin(n * 91.7) * 43758.5453) % 1 + 1) % 1;
+          for (let i = 0; i < 1600; i++) {
+            const side = i % 2 === 0 ? 0 : 1;
+            const t = seed(i * 3 + 1);
+            const y = t * h * 0.62;
+            const spread = (1 - t * 0.68) * (w * 0.52);
+            const x = side === 0 ? seed(i * 5 + 2) * spread : w - seed(i * 5 + 2) * spread;
+            const angle = (side === 0 ? 0.45 : Math.PI - 0.45) + (seed(i * 7 + 3) - 0.5) * 0.9;
+            needles.push({ x, y, angle, len: 10 + seed(i * 11) * 14, depth: i % 3 });
+          }
+          const bulbs = Array.from({ length: 34 }, (_, i) => ({
+            x: seed(i * 19 + 4) * w,
+            y: 20 + seed(i * 23 + 5) * h * 0.45,
+            r: 3 + seed(i * 29) * 3,
+            color: ["#FBBF24", "#FB7185", "#34D399", "#FDE68A"][i % 4],
+            phase: seed(i * 31) * Math.PI * 2
+          }));
+          const snow = Array.from({ length: 45 }, (_, i) => ({
+            x: seed(i * 37) * w,
+            y: seed(i * 41) * h,
+            r: 1.5 + seed(i * 43) * 2.5,
+            v: 0.5 + seed(i * 47) * 0.9
+          }));
 
-      document.getElementById("seasonBadge").textContent = theme.label;
+          let t0 = 0;
+          function frame(ts) {
+            t0 = ts * 0.001;
+            ctx.clearRect(0, 0, w, h);
+            const sway = Math.sin(t0 * 0.9) * 4;
+            ctx.save();
+            ctx.translate(sway, 0);
+            needles.forEach(n => {
+              ctx.strokeStyle = n.depth === 0 ? "rgba(12,42,28,0.75)" : n.depth === 1 ? "rgba(22,82,53,0.85)" : "rgba(44,122,80,0.72)";
+              ctx.lineWidth = n.depth === 0 ? 2.2 : 1.5;
+              ctx.beginPath();
+              ctx.moveTo(n.x, n.y);
+              ctx.lineTo(n.x + Math.cos(n.angle) * n.len, n.y + Math.sin(n.angle) * n.len);
+              ctx.stroke();
+            });
+            bulbs.forEach(b => {
+              const alpha = 0.45 + 0.55 * Math.sin(t0 * 2.4 + b.phase);
+              ctx.fillStyle = b.color;
+              ctx.globalAlpha = alpha;
+              ctx.beginPath();
+              ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+              ctx.fill();
+            });
+            ctx.restore();
+            ctx.globalAlpha = 0.8;
+            ctx.fillStyle = "#F8FAFC";
+            snow.forEach(s => {
+              s.y += s.v;
+              if (s.y > h) { s.y = -6; s.x = (s.x + 27) % w; }
+              ctx.beginPath();
+              ctx.arc(s.x + Math.sin(t0 + s.y * 0.02) * 8, s.y, s.r, 0, Math.PI * 2);
+              ctx.fill();
+            });
+            ctx.globalAlpha = 1;
+            rafId = requestAnimationFrame(frame);
+          }
+          rafId = requestAnimationFrame(frame);
+        }
 
-      if (tg && theme.vars["--bg-base"]) {
-        if (tg.setHeaderColor) tg.setHeaderColor(theme.vars["--bg-base"]);
-        if (tg.setBackgroundColor) tg.setBackgroundColor(theme.vars["--bg-base"]);
-      }
+        function startSnowflakes() {
+          const svg = document.getElementById("snowSvg");
+          svg.classList.add("active");
+          svg.innerHTML = "";
+          const ns = "http://www.w3.org/2000/svg";
+          const flakes = [];
+          for (let i = 0; i < 40; i++) {
+            const g = document.createElementNS(ns, "g");
+            const size = 8 + (i % 6) * 3;
+            const x = (i * 37) % 400;
+            const y = (i * 53) % 844;
+            const speed = 0.35 + (i % 5) * 0.14;
+            for (let a = 0; a < 3; a++) {
+              const line = document.createElementNS(ns, "line");
+              line.setAttribute("x1", -size);
+              line.setAttribute("y1", 0);
+              line.setAttribute("x2", size);
+              line.setAttribute("y2", 0);
+              line.setAttribute("stroke", "#BAE6FD");
+              line.setAttribute("stroke-width", "1.1");
+              line.setAttribute("transform", `rotate(${a * 60})`);
+              g.appendChild(line);
+            }
+            svg.appendChild(g);
+            flakes.push({ g, x, y, speed, rot: i * 19, op: 0.25 + (i % 4) * 0.15 });
+          }
+          function frame(ts) {
+            const t = ts * 0.001;
+            flakes.forEach(f => {
+              f.y += f.speed;
+              if (f.y > 880) f.y = -36;
+              const dx = Math.sin(t * 0.8 + f.rot) * 14;
+              f.g.setAttribute("opacity", f.op);
+              f.g.setAttribute("transform", `translate(${f.x + dx}, ${f.y}) rotate(${f.rot + t * 18})`);
+            });
+            rafId = requestAnimationFrame(frame);
+          }
+          rafId = requestAnimationFrame(frame);
+        }
 
-      renderParticles(theme.particles);
-    }
+        function startFire() {
+          const canvas = document.getElementById("fireCanvas");
+          canvas.classList.add("active");
+          let { ctx, w, h } = sizeCanvas(canvas);
+          resizeHandler = () => { ({ ctx, w, h } = sizeCanvas(canvas)); };
+          window.addEventListener("resize", resizeHandler);
 
-    function initThemePreviewSelect() {
-      const select = document.getElementById("themePreviewSelect");
-      const options = [`<option value="">Авто (по дате)</option>`];
-      Object.entries(CFG.THEMES).forEach(([key, theme]) => {
-        options.push(`<option value="${key}">${escapeHtml(theme.name)}</option>`);
-      });
-      select.innerHTML = options.join("");
-    }
+          const embers = Array.from({ length: 85 }, (_, i) => ({
+            x: Math.random() * w,
+            y: h * (0.55 + Math.random() * 0.45),
+            vy: 1.2 + Math.random() * 2.6,
+            vx: (Math.random() - 0.5) * 1.4,
+            r: 1.2 + Math.random() * 2.2,
+            life: Math.random()
+          }));
 
-    function handleThemePreview(val) {
-      forcedThemeKey = val || null;
-      applyTheme();
-    }
+          function frame(ts) {
+            const t = ts * 0.002;
+            ctx.clearRect(0, 0, w, h);
+            ctx.save();
+            ctx.globalCompositeOperation = "lighter";
+            for (let i = 0; i < 3; i++) {
+              const grad = ctx.createRadialGradient(
+                w * (0.25 + i * 0.25) + Math.sin(t + i) * 26,
+                h + 20,
+                10,
+                w * (0.25 + i * 0.25),
+                h * 0.72,
+                h * 0.42
+              );
+              grad.addColorStop(0, "rgba(255, 220, 140, 0.35)");
+              grad.addColorStop(0.45, "rgba(244, 63, 94, 0.22)");
+              grad.addColorStop(1, "rgba(244, 63, 94, 0)");
+              ctx.fillStyle = grad;
+              ctx.fillRect(0, h * 0.35, w, h * 0.65);
+            }
+            embers.forEach(e => {
+              e.y -= e.vy;
+              e.x += e.vx + Math.sin(t * 2 + e.life * 10) * 0.6;
+              if (e.y < -10) { e.y = h + 10; e.x = Math.random() * w; }
+              ctx.fillStyle = "rgba(255, 190, 120, 0.8)";
+              ctx.beginPath();
+              ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+              ctx.fill();
+            });
+            ctx.restore();
+            rafId = requestAnimationFrame(frame);
+          }
+          rafId = requestAnimationFrame(frame);
+        }
 
-    /* Отрисовка снега или праздничных искр */
-    let activeParticleMode = null;
+        function startHearts() {
+          const svg = document.getElementById("heartsSvg");
+          svg.classList.add("active");
+          svg.innerHTML = "";
+          const ns = "http://www.w3.org/2000/svg";
+          const items = [];
+          for (let i = 0; i < 36; i++) {
+            const p = document.createElementNS(ns, "path");
+            p.setAttribute("d", "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z");
+            p.setAttribute("fill", i % 2 === 0 ? "#FB7185" : "#F43F5E");
+            svg.appendChild(p);
+            items.push({ el: p, x: (i * 39) % 380, y: (i * 61) % 860, s: 0.5 + (i % 4) * 0.25, v: 0.4 + (i % 3) * 0.25 });
+          }
+          function frame(ts) {
+            const t = ts * 0.001;
+            items.forEach((it, idx) => {
+              it.y -= it.v;
+              if (it.y < -40) it.y = 880;
+              const dx = Math.sin(t + idx) * 10;
+              it.el.setAttribute("opacity", 0.22 + (idx % 3) * 0.12);
+              it.el.setAttribute("transform", `translate(${it.x + dx}, ${it.y}) scale(${it.s})`);
+            });
+            rafId = requestAnimationFrame(frame);
+          }
+          rafId = requestAnimationFrame(frame);
+        }
 
-    function renderParticles(mode) {
-      if (activeParticleMode === mode) return;
-      activeParticleMode = mode;
+        function startFireworks() {
+          const canvas = document.getElementById("fireworksCanvas");
+          canvas.classList.add("active");
+          let { ctx, w, h } = sizeCanvas(canvas);
+          resizeHandler = () => { ({ ctx, w, h } = sizeCanvas(canvas)); };
+          window.addEventListener("resize", resizeHandler);
 
-      const layer = document.getElementById("particlesLayer");
-      layer.innerHTML = "";
-      if (!mode || mode === "none") return;
+          const bursts = [];
+          const palette = ["#FDE68A", "#F5C451", "#7DD3FC", "#FB7185", "#C4B5FD"];
+          function spawn(x, y) {
+            const color = palette[Math.floor(Math.random() * palette.length)];
+            for (let i = 0; i < 48; i++) {
+              const ang = (Math.PI * 2 * i) / 48;
+              const sp = 1.4 + Math.random() * 3.4;
+              bursts.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: 1, color });
+            }
+          }
+          spawn(w * 0.28, h * 0.26);
+          spawn(w * 0.72, h * 0.32);
 
-      const count = mode === "snow" ? 28 : 22;
-      for (let i = 0; i < count; i++) {
-        const el = document.createElement("div");
-        el.className = mode === "snow" ? "particle-snow" : "particle-spark";
-        const size = (Math.random() * 2.5 + 1.8).toFixed(1) + "px";
-        el.style.width = size;
-        el.style.height = size;
-        el.style.opacity = (Math.random() * 0.35 + 0.25).toFixed(2);
-        el.style.left = Math.random() * 100 + "vw";
-        el.style.animationDuration = (Math.random() * 9 + 10).toFixed(1) + "s";
-        el.style.animationDelay = (-Math.random() * 15).toFixed(1) + "s";
-        layer.appendChild(el);
-      }
-    }
+          tapHandler = (e) => {
+            if (e.target.closest(".chronograph-card, .active-ticket, .admin-bar")) return;
+            spawn(e.clientX, e.clientY);
+          };
+          document.addEventListener("pointerdown", tapHandler);
 
-    function getDefaultState() {
-      return {
-        usedCounts: {},
-        bonusLimits: {},
-        activePasses: [],
-        archivePasses: [],
-        swapsUsed: 0,
-        bonusMonths: {}
-      };
-    }
+          let lastAuto = 0;
+          function frame(ts) {
+            if (ts - lastAuto > 1400) {
+              lastAuto = ts;
+              spawn(w * (0.2 + Math.random() * 0.6), h * (0.18 + Math.random() * 0.25));
+            }
+            ctx.fillStyle = "rgba(5, 13, 33, 0.22)";
+            ctx.fillRect(0, 0, w, h);
+            for (let i = bursts.length - 1; i >= 0; i--) {
+              const p = bursts[i];
+              p.x += p.vx;
+              p.y += p.vy;
+              p.vy += 0.045;
+              p.life -= 0.016;
+              if (p.life <= 0) { bursts.splice(i, 1); continue; }
+              ctx.globalAlpha = Math.max(0, p.life);
+              ctx.fillStyle = p.color;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            rafId = requestAnimationFrame(frame);
+          }
+          rafId = requestAnimationFrame(frame);
+        }
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(CFG.STORAGE_KEY);
-        return raw ? { ...getDefaultState(), ...JSON.parse(raw) } : getDefaultState();
-      } catch (e) {
-        return getDefaultState();
-      }
-    }
+        function startSpring() {
+          const canvas = document.getElementById("springCanvas");
+          canvas.classList.add("active");
+          let { ctx, w, h } = sizeCanvas(canvas);
+          resizeHandler = () => { ({ ctx, w, h } = sizeCanvas(canvas)); };
+          window.addEventListener("resize", resizeHandler);
 
-    function saveState() {
-      localStorage.setItem(CFG.STORAGE_KEY, JSON.stringify(state));
-      renderAll();
-    }
+          const petals = Array.from({ length: 28 }, (_, i) => ({
+            x: (i * 47) % w,
+            y: (i * 73) % h,
+            r: 3 + (i % 3) * 1.5,
+            v: 0.45 + (i % 4) * 0.18
+          }));
 
-    function resetDemoState() {
-      if (confirm("Сбросить все активации и вернуть исходные лимиты?")) {
-        state = getDefaultState();
-        saveState();
-      }
-    }
+          function frame(ts) {
+            const t = ts * 0.001;
+            ctx.clearRect(0, 0, w, h);
+            const sx = w * 0.82;
+            const sy = h * 0.16;
+            const glow = ctx.createRadialGradient(sx, sy, 8, sx, sy, 140);
+            glow.addColorStop(0, "rgba(254, 249, 195, 0.92)");
+            glow.addColorStop(0.35, "rgba(253, 224, 71, 0.36)");
+            glow.addColorStop(1, "rgba(253, 224, 71, 0)");
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 140, 0, Math.PI * 2);
+            ctx.fill();
 
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
+            ctx.save();
+            ctx.translate(sx, sy);
+            ctx.rotate(t * 0.25);
+            ctx.strokeStyle = "rgba(253, 224, 71, 0.45)";
+            ctx.lineWidth = 2;
+            for (let i = 0; i < 12; i++) {
+              const a = (Math.PI * 2 * i) / 12;
+              ctx.beginPath();
+              ctx.moveTo(Math.cos(a) * 34, Math.sin(a) * 34);
+              ctx.lineTo(Math.cos(a) * 68, Math.sin(a) * 68);
+              ctx.stroke();
+            }
+            ctx.restore();
 
-    function getCurrentMonthKey() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-    }
+            // Fresh greenery along bottom
+            for (let i = 0; i < 18; i++) {
+              const bx = (i / 17) * w;
+              const sway = Math.sin(t * 1.4 + i * 0.6) * 10;
+              ctx.strokeStyle = i % 2 === 0 ? "rgba(52, 211, 153, 0.55)" : "rgba(110, 231, 183, 0.45)";
+              ctx.lineWidth = 6;
+              ctx.lineCap = "round";
+              ctx.beginPath();
+              ctx.moveTo(bx, h + 6);
+              ctx.quadraticCurveTo(bx + sway * 0.5, h - 42, bx + sway, h - 78);
+              ctx.stroke();
+            }
 
-    function formatNow() {
-      const d = new Date();
-      return d.toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit" }) + " " +
-             d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
-    }
+            petals.forEach((p, idx) => {
+              p.y += p.v;
+              if (p.y > h) { p.y = -12; p.x = (p.x + 31) % w; }
+              ctx.fillStyle = "rgba(167, 243, 208, 0.65)";
+              ctx.beginPath();
+              ctx.ellipse(p.x + Math.sin(t + idx) * 12, p.y, p.r * 1.4, p.r * 0.7, t + idx, 0, Math.PI * 2);
+              ctx.fill();
+            });
+            rafId = requestAnimationFrame(frame);
+          }
+          rafId = requestAnimationFrame(frame);
+        }
 
-    function getCardStats(card) {
-      if (card.unlimited) {
+        function startSummer() {
+          const canvas = document.getElementById("summerCanvas");
+          canvas.classList.add("active");
+          let { ctx, w, h } = sizeCanvas(canvas);
+          resizeHandler = () => { ({ ctx, w, h } = sizeCanvas(canvas)); };
+          window.addEventListener("resize", resizeHandler);
+
+          function drawPalm(baseX, baseY, dir) {
+            ctx.save();
+            ctx.strokeStyle = "rgba(6, 54, 77, 0.75)";
+            ctx.lineWidth = 8;
+            ctx.beginPath();
+            ctx.moveTo(baseX, baseY);
+            ctx.quadraticCurveTo(baseX + dir * 24, baseY - 90, baseX + dir * 10, baseY - 170);
+            ctx.stroke();
+            const topX = baseX + dir * 10;
+            const topY = baseY - 170;
+            for (let i = -2; i <= 2; i++) {
+              ctx.lineWidth = 4;
+              ctx.beginPath();
+              ctx.moveTo(topX, topY);
+              ctx.quadraticCurveTo(topX + i * 28, topY - 22, topX + i * 54, topY + 26);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          function frame(ts) {
+            const t = ts * 0.0015;
+            const sky = ctx.createLinearGradient(0, 0, 0, h * 0.62);
+            sky.addColorStop(0, "#00B4D8");
+            sky.addColorStop(0.65, "#48CAE4");
+            sky.addColorStop(1, "#ADE8F4");
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, w, h * 0.62);
+
+            const sea = ctx.createLinearGradient(0, h * 0.58, 0, h);
+            sea.addColorStop(0, "#0096C7");
+            sea.addColorStop(1, "#023E8A");
+            ctx.fillStyle = sea;
+            ctx.fillRect(0, h * 0.58, w, h * 0.42);
+
+            const sunX = w * 0.5;
+            const sunY = h * 0.24;
+            const sunGlow = ctx.createRadialGradient(sunX, sunY, 12, sunX, sunY, 150);
+            sunGlow.addColorStop(0, "rgba(255, 255, 220, 1)");
+            sunGlow.addColorStop(0.28, "rgba(253, 224, 71, 0.72)");
+            sunGlow.addColorStop(1, "rgba(253, 224, 71, 0)");
+            ctx.fillStyle = sunGlow;
+            ctx.beginPath();
+            ctx.arc(sunX, sunY, 150, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Shimmering sun path on waves
+            for (let row = 0; row < 18; row++) {
+              const wy = h * 0.60 + row * (h * 0.022);
+              const waveAmp = 8 + row * 0.6;
+              ctx.strokeStyle = row % 2 === 0 ? "rgba(254, 249, 195, 0.45)" : "rgba(255, 255, 255, 0.24)";
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              for (let x = 0; x <= w; x += 18) {
+                const y = wy + Math.sin(x * 0.03 + t * 2.2 + row) * waveAmp * 0.35;
+                if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+              }
+              ctx.stroke();
+            }
+
+            drawPalm(w * 0.06, h * 0.66, 1);
+            drawPalm(w * 0.94, h * 0.66, -1);
+            rafId = requestAnimationFrame(frame);
+          }
+          rafId = requestAnimationFrame(frame);
+        }
+
+        function startAutumn() {
+          const canvas = document.getElementById("autumnCanvas");
+          canvas.classList.add("active");
+          let { ctx, w, h } = sizeCanvas(canvas);
+          resizeHandler = () => { ({ ctx, w, h } = sizeCanvas(canvas)); };
+          window.addEventListener("resize", resizeHandler);
+
+          const colors = ["#EF4444", "#F97316", "#F59E0B", "#DC2626", "#FBBF24"];
+          const leaves = Array.from({ length: 34 }, (_, i) => ({
+            x: (i * 43) % w,
+            y: (i * 67) % h,
+            r: 6 + (i % 4) * 2.2,
+            v: 0.7 + (i % 3) * 0.45,
+            rot: i * 0.5,
+            color: colors[i % colors.length]
+          }));
+
+          function frame(ts) {
+            const t = ts * 0.001;
+            const bg = ctx.createLinearGradient(0, 0, 0, h);
+            bg.addColorStop(0, "#2A0D0A");
+            bg.addColorStop(0.55, "#7C2D12");
+            bg.addColorStop(1, "#3B110B");
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, w, h);
+
+            const sx = w * 0.5;
+            const sy = h * 0.56;
+            const sun = ctx.createRadialGradient(sx, sy, 14, sx, sy, 175);
+            sun.addColorStop(0, "rgba(254, 215, 170, 0.92)");
+            sun.addColorStop(0.4, "rgba(239, 68, 68, 0.55)");
+            sun.addColorStop(1, "rgba(239, 68, 68, 0)");
+            ctx.fillStyle = sun;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 175, 0, Math.PI * 2);
+            ctx.fill();
+
+            leaves.forEach((l, idx) => {
+              l.y += l.v;
+              l.rot += 0.025;
+              if (l.y > h + 20) { l.y = -20; l.x = (l.x + 37) % w; }
+              ctx.save();
+              ctx.translate(l.x + Math.sin(t + idx) * 18, l.y);
+              ctx.rotate(l.rot);
+              ctx.fillStyle = l.color;
+              ctx.beginPath();
+              ctx.moveTo(0, -l.r);
+              ctx.lineTo(l.r * 0.75, 0);
+              ctx.lineTo(0, l.r);
+              ctx.lineTo(-l.r * 0.75, 0);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+            });
+            rafId = requestAnimationFrame(frame);
+          }
+          rafId = requestAnimationFrame(frame);
+        }
+
         return {
-          total: Infinity,
-          used: state.usedCounts[card.id] || 0,
-          left: Infinity,
-          unlimited: true
+          apply(engine) {
+            if (activeEngine === engine && rafId) return;
+            stopAll();
+            activeEngine = engine;
+            if (engine === "spruce") startSpruce();
+            else if (engine === "snowflakes") startSnowflakes();
+            else if (engine === "fire") startFire();
+            else if (engine === "hearts") startHearts();
+            else if (engine === "fireworks") startFireworks();
+            else if (engine === "spring") startSpring();
+            else if (engine === "summer") startSummer();
+            else if (engine === "autumn") startAutumn();
+          }
         };
+      })();
+
+      function applyTheme() {
+        const key = state.mode === "auto" ? resolveThemeByDate() : state.mode;
+        const theme = CFG.THEMES[key] || CFG.THEMES.winter;
+        const root = document.documentElement;
+        Object.entries(theme.vars).forEach(([k, v]) => root.style.setProperty(k, v));
+        document.getElementById("themePill").textContent = theme.label;
+        document.getElementById("appTitle").textContent = CFG.APP_TITLE;
+        ThemeEffects.apply(theme.engine);
       }
-      const total = (card.limit || 0) + (state.bonusLimits[card.id] || 0);
-      const used = state.usedCounts[card.id] || 0;
-      const left = Math.max(0, total - used);
-      return { total, used, left, unlimited: false };
-    }
 
-    function renderAll() {
-      document.getElementById("appTitle").textContent = CFG.APP_TITLE;
-      applyTheme();
+      // Chronograph Wheel
+      const wheelSvg = document.getElementById("wheelSvg");
+      const wheelWrap = document.getElementById("wheelWrap");
+      const ns = "http://www.w3.org/2000/svg";
 
-      let totalLeft = 0;
-      let hasUnlimited = false;
-      CFG.CARDS.forEach(c => {
-        const stats = getCardStats(c);
-        if (stats.unlimited) hasUnlimited = true;
-        else totalLeft += stats.left;
+      function buildWheel() {
+        wheelSvg.innerHTML = "";
+        const ring = document.createElementNS(ns, "circle");
+        ring.setAttribute("cx", 0);
+        ring.setAttribute("cy", 0);
+        ring.setAttribute("r", 136);
+        ring.setAttribute("fill", "none");
+        ring.setAttribute("stroke", "var(--border-strong)");
+        ring.setAttribute("stroke-width", "1.5");
+        wheelSvg.appendChild(ring);
+
+        const count = CFG.WHEEL_ITEMS.length;
+        CFG.WHEEL_ITEMS.forEach((item, idx) => {
+          const deg = (360 / count) * idx - 90;
+          const rad = (deg * Math.PI) / 180;
+          const x = Math.cos(rad) * 136;
+          const y = Math.sin(rad) * 136;
+
+          const g = document.createElementNS(ns, "g");
+          g.style.cursor = "pointer";
+          g.addEventListener("click", () => selectIndex(idx));
+
+          const c = document.createElementNS(ns, "circle");
+          c.setAttribute("cx", x);
+          c.setAttribute("cy", y);
+          c.setAttribute("r", 15);
+          c.setAttribute("class", "wheel-node");
+          c.setAttribute("data-idx", idx);
+          c.setAttribute("fill", "var(--bg-elevated)");
+          c.setAttribute("stroke", "var(--border-strong)");
+          c.setAttribute("stroke-width", "1.5");
+
+          const t = document.createElementNS(ns, "text");
+          t.setAttribute("x", x);
+          t.setAttribute("y", y + 4);
+          t.setAttribute("text-anchor", "middle");
+          t.setAttribute("font-size", "10");
+          t.setAttribute("font-weight", "700");
+          t.setAttribute("fill", "var(--text-primary)");
+          t.textContent = item.num;
+
+          g.appendChild(c);
+          g.appendChild(t);
+          wheelSvg.appendChild(g);
+        });
+      }
+
+      let currentAngle = 0;
+      let dragging = false;
+      let lastPointerAngle = 0;
+      let velocity = 0;
+
+      function getPointerAngle(e) {
+        const rect = wheelWrap.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        return (Math.atan2(e.clientY - cy, e.clientX - cx) * 180) / Math.PI;
+      }
+
+      wheelWrap.addEventListener("pointerdown", (e) => {
+        if (e.target.closest(".hub-center")) return;
+        dragging = true;
+        lastPointerAngle = getPointerAngle(e);
+        velocity = 0;
+        wheelWrap.setPointerCapture(e.pointerId);
       });
-      document.getElementById("totalRemaining").textContent = hasUnlimited ? `${totalLeft} + ∞` : totalLeft;
-      document.getElementById("swapsRemaining").textContent = Math.max(0, CFG.SWAP_LIMIT - state.swapsUsed);
 
-      renderActivePasses();
-      renderFeaturedCards();
-      renderBonus();
-      renderTabs();
-      renderRegularCards();
-    }
+      wheelWrap.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const ang = getPointerAngle(e);
+        let delta = ang - lastPointerAngle;
+        if (delta > 180) delta -= 360;
+        if (delta < -180) delta += 360;
+        currentAngle += delta;
+        velocity = delta;
+        lastPointerAngle = ang;
+        syncIndexFromAngle();
+      });
 
-    function renderActivePasses() {
-      const section = document.getElementById("activeSection");
-      const list = document.getElementById("activeList");
+      wheelWrap.addEventListener("pointerup", () => {
+        if (!dragging) return;
+        dragging = false;
+        const step = 360 / CFG.WHEEL_ITEMS.length;
+        const snapped = Math.round((-currentAngle) / step);
+        selectIndex(((snapped % CFG.WHEEL_ITEMS.length) + CFG.WHEEL_ITEMS.length) % CFG.WHEEL_ITEMS.length);
+      });
 
-      if (!state.activePasses.length) {
-        section.style.display = "none";
-        return;
+      function syncIndexFromAngle() {
+        const step = 360 / CFG.WHEEL_ITEMS.length;
+        const idx = ((Math.round((-currentAngle) / step) % CFG.WHEEL_ITEMS.length) + CFG.WHEEL_ITEMS.length) % CFG.WHEEL_ITEMS.length;
+        updateSelectionUI(idx);
       }
 
-      section.style.display = "block";
-      list.innerHTML = state.activePasses.map(item => `
-        <div class="card active-item">
-          <div class="love-stamp">
-            <span class="love-stamp-main">С огромной любовью</span>
-            <span class="love-stamp-time mono">${escapeHtml(item.activatedAt)}</span>
-          </div>
-          <div class="card-title">${escapeHtml(item.title)}</div>
-          ${item.customDetail ? `
-            <div class="custom-detail">
-              <span class="mono">${escapeHtml(item.customLabel || "Детали")}</span>
-              ${escapeHtml(item.customDetail)}
-            </div>
-          ` : ""}
-          <div class="card-footer">
-            <span class="count-text mono">Ждёт исполнения</span>
-            <button class="btn-primary" onclick="archivePass('${item.uid}')">Готово</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function renderFeaturedCards() {
-      const grid = document.getElementById("featuredGrid");
-      const featured = CFG.CARDS.filter(c => c.featured);
-
-      grid.innerHTML = featured.map(card => {
-        const { total, left, unlimited } = getCardStats(card);
-        const isExhausted = !unlimited && left === 0;
-        const countLabel = unlimited ? `<b>Безлимит</b>` : `Осталось: <b>${left} / ${total}</b>`;
-
-        return `
-          <div class="featured-card ${isExhausted ? "exhausted" : ""}">
-            <div class="featured-title">${escapeHtml(card.title)}</div>
-            <div class="featured-bottom">
-              <div class="featured-count mono">${countLabel}</div>
-              <button class="btn-primary btn-full" ${isExhausted ? "disabled" : ""} onclick="openActivateModal('${card.id}')">
-                ${isExhausted ? "Использовано" : "Активировать"}
-              </button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function renderBonus() {
-      const card = document.getElementById("bonusCard");
-      const tag = document.getElementById("bonusStatusTag");
-      const box = document.getElementById("bonusActionBox");
-      document.getElementById("bonusTitle").textContent = CFG.SURPRISE.title;
-      document.getElementById("bonusSub").textContent = CFG.SURPRISE.subtitle;
-
-      const usedThisMonth = Boolean(state.bonusMonths[getCurrentMonthKey()]);
-      if (usedThisMonth) {
-        card.classList.add("depleted");
-        tag.textContent = "Получено в этом месяце";
-        box.textContent = "Готово";
-      } else {
-        card.classList.remove("depleted");
-        tag.textContent = "Доступно в этом месяце";
-        box.textContent = "Открыть";
+      function selectIndex(idx) {
+        const count = CFG.WHEEL_ITEMS.length;
+        state.selectedIndex = ((idx % count) + count) % count;
+        currentAngle = -(360 / count) * state.selectedIndex;
+        saveState();
+        updateSelectionUI(state.selectedIndex);
       }
-    }
 
-    function renderTabs() {
-      const tabsEl = document.getElementById("tabsBar");
-      const allTabs = [
-        ...CFG.CATEGORIES,
-        { id: "ARCHIVE", label: `Архив (${state.archivePasses.length})` }
-      ];
+      function updateSelectionUI(idx) {
+        const item = CFG.WHEEL_ITEMS[idx];
+        document.getElementById("hubCat").textContent = item.cat;
+        document.getElementById("hubTitle").textContent = item.title;
+        document.getElementById("ticketNum").textContent = `№ ${item.num} · БЕЗЛИМИТ`;
+        document.getElementById("ticketCat").textContent = item.cat;
+        document.getElementById("ticketTitle").textContent = item.title;
 
-      tabsEl.innerHTML = allTabs.map(t => `
-        <button class="tab-btn ${currentTab === t.id ? "active" : ""}" onclick="switchTab('${t.id}')">
-          ${escapeHtml(t.label)}
-        </button>
-      `).join("");
-    }
+        wheelSvg.querySelectorAll(".wheel-node").forEach((node) => {
+          const isSel = Number(node.getAttribute("data-idx")) === idx;
+          node.setAttribute("fill", isSel ? "var(--accent)" : "var(--bg-elevated)");
+          node.setAttribute("stroke", isSel ? "var(--accent-bright)" : "var(--border-strong)");
+        });
+      }
 
-    function switchTab(tabId) {
-      haptic("light");
-      currentTab = tabId;
-      renderTabs();
-      renderRegularCards();
-    }
+      function activateCurrent() {
+        const item = CFG.WHEEL_ITEMS[state.selectedIndex];
+        state.activeItem = item.title;
+        saveState();
+        renderActiveTicket();
+        showToast("Сертификат активирован");
+      }
 
-    function renderRegularCards() {
-      const container = document.getElementById("cardsContainer");
-
-      if (currentTab === "ARCHIVE") {
-        if (!state.archivePasses.length) {
-          container.innerHTML = `<div class="empty-state">Архив пока пуст. Здесь сохранятся все исполненные желания.</div>`;
-          return;
+      function renderActiveTicket() {
+        const box = document.getElementById("activeTicket");
+        const title = document.getElementById("activeTitle");
+        if (state.activeItem) {
+          title.textContent = state.activeItem;
+          box.classList.add("visible");
+        } else {
+          box.classList.remove("visible");
         }
-        container.innerHTML = state.archivePasses.map(item => `
-          <div class="card archived-item ${item.customDetail ? "has-detail" : ""}" style="opacity: 0.78;">
-            <div class="love-stamp archived">
-              <span class="love-stamp-main">Исполнено с любовью</span>
-              <span class="love-stamp-time mono">${escapeHtml(item.activatedAt)}</span>
-            </div>
-            <div class="card-title">${escapeHtml(item.title)}</div>
-            ${item.customDetail ? `
-              <div class="custom-detail" style="margin-bottom: 0;">
-                <span class="mono">${escapeHtml(item.customLabel || "Детали")}</span>
-                ${escapeHtml(item.customDetail)}
-              </div>
-            ` : ""}
-          </div>
-        `).join("");
-        return;
       }
 
-      const regular = CFG.CARDS.filter(c => !c.featured && (currentTab === "ALL" || c.cat === currentTab));
-      const canSwapGlobal = state.swapsUsed < CFG.SWAP_LIMIT;
+      // Swipe knob
+      const knob = document.getElementById("swipeKnob");
+      const track = document.getElementById("swipeTrack");
+      let knobDragging = false;
+      let startX = 0;
 
-      container.innerHTML = regular.map(card => {
-        const { total, left, unlimited } = getCardStats(card);
-        const isExhausted = !unlimited && left === 0;
-
-        const segments = unlimited
-          ? `<div class="segment filled"></div>`
-          : Array.from({ length: total }, (_, i) =>
-              `<div class="segment ${i < left ? "filled" : ""}"></div>`
-            ).join("");
-
-        const countHtml = unlimited
-          ? `<div class="count-text unlimited mono"><b>Безлимит</b></div>`
-          : `<div class="count-text mono">Осталось: <b>${left} / ${total}</b></div>`;
-
-        return `
-          <div class="card ${isExhausted ? "exhausted" : ""}">
-            <div class="card-title">${escapeHtml(card.title)}</div>
-            <div class="progress-bar">${segments}</div>
-            <div class="card-footer">
-              ${countHtml}
-              <div class="actions-row">
-                ${!unlimited && left > 0 && canSwapGlobal ? `<button class="btn-secondary" onclick="openSwapModal('${card.id}')">Обмен</button>` : ""}
-                <button class="btn-primary" ${isExhausted ? "disabled" : ""} onclick="openActivateModal('${card.id}')">
-                  ${isExhausted ? "Исчерпано" : "Активировать"}
-                </button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    /* МОДАЛКА АКТИВАЦИИ */
-    let selectedJokerOption = null;
-
-    function openActivateModal(cardId) {
-      const card = CFG.CARDS.find(c => c.id === cardId);
-      if (!card) return;
-      const stats = getCardStats(card);
-      if (!stats.unlimited && stats.left <= 0) return;
-
-      haptic("light");
-      selectedJokerOption = null;
-      const sheet = document.getElementById("sheetContent");
-
-      if (card.type === "joker") {
-        const options = CFG.CARDS.filter(c => c.type === "standard");
-        sheet.innerHTML = `
-          <div class="sheet-handle"></div>
-          <h3>Джокер</h3>
-          <p>Выбери любую привилегию из списка, которую хочешь активировать сейчас:</p>
-          <div class="option-list" id="jokerOptionsList">
-            ${options.map(opt => `
-              <button type="button" class="option-btn" onclick="selectJokerOption(this, '${escapeHtml(opt.title)}')">
-                ${escapeHtml(opt.title)}
-              </button>
-            `).join("")}
-          </div>
-          <div class="sheet-actions">
-            <button class="btn-secondary" onclick="closeSheet()">Отмена</button>
-            <button class="btn-primary" id="confirmActivateBtn" disabled onclick="confirmActivation('${card.id}')">Активировать</button>
-          </div>
-        `;
-      } else if (card.type === "vip") {
-        sheet.innerHTML = `
-          <div class="sheet-handle"></div>
-          <h3>VIP-желание</h3>
-          <p>Напиши любое адекватное желание — оно сразу появится в активных карточках:</p>
-          <textarea class="vip-input" id="vipCustomInput" placeholder="Например: поездка за город в субботу или ужин в любимом ресторане..." oninput="validateVipInput()"></textarea>
-          <div class="sheet-actions">
-            <button class="btn-secondary" onclick="closeSheet()">Отмена</button>
-            <button class="btn-primary" id="confirmActivateBtn" disabled onclick="confirmActivation('${card.id}')">Активировать</button>
-          </div>
-        `;
-      } else {
-        sheet.innerHTML = `
-          <div class="sheet-handle"></div>
-          <h3>${escapeHtml(card.title)}</h3>
-          <p>Активировать эту привилегию сейчас?</p>
-          <div class="sheet-actions">
-            <button class="btn-secondary" onclick="closeSheet()">Отмена</button>
-            <button class="btn-primary" onclick="confirmActivation('${card.id}')">Активировать</button>
-          </div>
-        `;
-      }
-
-      document.getElementById("sheetBackdrop").classList.add("open");
-    }
-
-    function selectJokerOption(btn, title) {
-      haptic("light");
-      selectedJokerOption = title;
-      document.querySelectorAll("#jokerOptionsList .option-btn").forEach(el => el.classList.remove("selected"));
-      btn.classList.add("selected");
-      document.getElementById("confirmActivateBtn").disabled = false;
-    }
-
-    function validateVipInput() {
-      const val = document.getElementById("vipCustomInput").value.trim();
-      document.getElementById("confirmActivateBtn").disabled = val.length < 3;
-    }
-
-    function confirmActivation(cardId) {
-      const card = CFG.CARDS.find(c => c.id === cardId);
-      if (!card) return;
-
-      let customLabel = "";
-      let customDetail = "";
-
-      if (card.type === "joker") {
-        if (!selectedJokerOption) return;
-        customLabel = "Выбрано по Джокеру";
-        customDetail = selectedJokerOption;
-      } else if (card.type === "vip") {
-        const input = document.getElementById("vipCustomInput");
-        customDetail = input ? input.value.trim() : "";
-        if (!customDetail) return;
-        customLabel = "Твоё желание";
-      }
-
-      haptic("success");
-      state.usedCounts[card.id] = (state.usedCounts[card.id] || 0) + 1;
-      state.activePasses.unshift({
-        uid: String(Date.now()),
-        cardId: card.id,
-        title: card.title,
-        customLabel,
-        customDetail,
-        activatedAt: formatNow()
+      knob.addEventListener("pointerdown", (e) => {
+        knobDragging = true;
+        startX = e.clientX;
+        knob.setPointerCapture(e.pointerId);
+      });
+      knob.addEventListener("pointermove", (e) => {
+        if (!knobDragging) return;
+        const maxX = track.clientWidth - knob.clientWidth - 6;
+        const dx = Math.max(0, Math.min(maxX, e.clientX - startX));
+        knob.style.transform = `translateX(${dx}px)`;
+        if (dx >= maxX * 0.78) {
+          knobDragging = false;
+          knob.style.transform = "translateX(0px)";
+          activateCurrent();
+        }
+      });
+      knob.addEventListener("pointerup", () => {
+        knobDragging = false;
+        knob.style.transform = "translateX(0px)";
       });
 
-      closeSheet();
-      saveState();
-    }
+      document.getElementById("prevBtn").addEventListener("click", () => selectIndex(state.selectedIndex - 1));
+      document.getElementById("nextBtn").addEventListener("click", () => selectIndex(state.selectedIndex + 1));
+      document.getElementById("activateBtn").addEventListener("click", activateCurrent);
+      document.getElementById("doneBtn").addEventListener("click", () => {
+        state.activeItem = null;
+        saveState();
+        renderActiveTicket();
+        showToast("Исполнено с любовью");
+      });
 
-    function archivePass(uid) {
-      const idx = state.activePasses.findIndex(p => p.uid === uid);
-      if (idx === -1) return;
-      haptic("success");
-      const [done] = state.activePasses.splice(idx, 1);
-      state.archivePasses.unshift(done);
-      saveState();
-    }
+      themeSelect.addEventListener("change", () => {
+        state.mode = themeSelect.value;
+        saveState();
+        applyTheme();
+      });
 
-    /* ОБМЕН */
-    let selectedSwapTarget = null;
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        localStorage.removeItem(storageKey);
+        state = { selectedIndex: 0, activeItem: null, mode: "auto" };
+        themeSelect.value = "auto";
+        applyTheme();
+        selectIndex(0);
+        renderActiveTicket();
+        showToast("Тестовое состояние сброшено");
+      });
 
-    function openSwapModal(sourceId) {
-      haptic("light");
-      const source = CFG.CARDS.find(c => c.id === sourceId);
-      const targets = CFG.CARDS.filter(c => c.id !== sourceId && c.type !== "vip" && !c.unlimited);
-      selectedSwapTarget = null;
-
-      document.getElementById("sheetContent").innerHTML = `
-        <div class="sheet-handle"></div>
-        <h3>Обмен желания</h3>
-        <p>Обменять 1 использование <b>«${escapeHtml(source.title)}»</b> на +1 к другой привилегии (осталось обменов: ${CFG.SWAP_LIMIT - state.swapsUsed}):</p>
-        <div class="option-list" id="swapTargetList">
-          ${targets.map(t => `
-            <button type="button" class="option-btn" onclick="selectSwapTarget(this, '${t.id}')">
-              +1 ${escapeHtml(t.title)}
-            </button>
-          `).join("")}
-        </div>
-        <div class="sheet-actions">
-          <button class="btn-secondary" onclick="closeSheet()">Отмена</button>
-          <button class="btn-primary" id="confirmSwapBtn" disabled onclick="confirmSwap('${source.id}')">Обменять</button>
-        </div>
-      `;
-      document.getElementById("sheetBackdrop").classList.add("open");
-    }
-
-    function selectSwapTarget(btn, targetId) {
-      haptic("light");
-      selectedSwapTarget = targetId;
-      document.querySelectorAll("#swapTargetList .option-btn").forEach(el => el.classList.remove("selected"));
-      btn.classList.add("selected");
-      document.getElementById("confirmSwapBtn").disabled = false;
-    }
-
-    function confirmSwap(sourceId) {
-      if (!selectedSwapTarget) return;
-      haptic("success");
-      state.usedCounts[sourceId] = (state.usedCounts[sourceId] || 0) + 1;
-      state.bonusLimits[selectedSwapTarget] = (state.bonusLimits[selectedSwapTarget] || 0) + 1;
-      state.swapsUsed += 1;
-      closeSheet();
-      saveState();
-    }
-
-    /* ЕЖЕМЕСЯЧНЫЙ БОНУС */
-    function openBonusModal() {
-      const monthKey = getCurrentMonthKey();
-      if (state.bonusMonths[monthKey]) return;
-
-      haptic("success");
-      const pool = CFG.CARDS.filter(c => c.type === "standard" && !c.unlimited);
-      const won = pool[Math.floor(Math.random() * pool.length)];
-
-      state.bonusMonths[monthKey] = won.id;
-      state.bonusLimits[won.id] = (state.bonusLimits[won.id] || 0) + 1;
-      saveState();
-
-      document.getElementById("sheetContent").innerHTML = `
-        <div class="sheet-handle"></div>
-        <h3>Бонус получен</h3>
-        <p>В этом месяце к твоему списку добавилось <b>+1 дополнительное использование</b>:</p>
-        <div class="custom-detail" style="margin-bottom: 18px;">
-          <span class="mono">Сюрприз месяца</span>
-          <b>${escapeHtml(won.title)}</b>
-        </div>
-        <div class="sheet-actions">
-          <button class="btn-primary" onclick="closeSheet()">Забрать</button>
-        </div>
-      `;
-      document.getElementById("sheetBackdrop").classList.add("open");
-    }
-
-    function closeSheet() {
-      document.getElementById("sheetBackdrop").classList.remove("open");
-    }
-
-    function handleBackdropClick(e) {
-      if (e.target.id === "sheetBackdrop") closeSheet();
-    }
-
-    renderAll();
+      buildWheel();
+      applyTheme();
+      selectIndex(state.selectedIndex || 0);
+      renderActiveTicket();
+    })();
   </script>
 </body>
 </html>
