@@ -196,23 +196,43 @@
       text-shadow: 0 2px 16px rgba(0, 0, 0, 0.42);
     }
 
-    /* Блок «Активировано сейчас» */
-    .active-ticket {
+    /* Стек «Активировано сейчас» — все выбранные сертификаты хранятся до нажатия «Готово» */
+    .active-section {
       display: none;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .active-section.visible { display: flex; }
+    .active-section-label {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-secondary);
+      font-weight: 700;
+      padding-left: 4px;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+    }
+    .active-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .active-ticket {
+      position: relative;
+      display: block;
       background: var(--bg-elevated);
       border: 1px solid var(--border-strong);
       border-radius: 18px;
-      padding: 14px 16px;
+      padding: 13px 15px;
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.30);
       animation: cardSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .active-ticket.visible { display: block; }
     .active-ticket.dismissing {
       opacity: 0;
       transform: scale(0.96) translateY(-6px);
-      transition: opacity 0.26s ease, transform 0.26s ease;
+      transition: opacity 0.24s ease, transform 0.24s ease;
     }
     @keyframes cardSlideIn {
       from { opacity: 0; transform: translateY(-8px) scale(0.98); }
@@ -223,14 +243,15 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
-    .active-label {
+    .active-meta {
       font-size: 10.5px;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: var(--text-secondary);
       font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
     .love-stamp {
       font-size: 10px;
@@ -245,20 +266,21 @@
       white-space: nowrap;
     }
     .active-title {
-      font-size: 20px;
+      font-size: 17.5px;
       font-weight: 700;
-      margin: 0 0 12px;
+      margin: 0 0 10px;
       color: var(--text-primary);
+      line-height: 1.22;
     }
     .btn-done {
       width: 100%;
-      height: 42px;
+      height: 38px;
       border-radius: 11px;
       border: none;
       background: var(--accent);
       color: var(--btn-text);
       font-weight: 700;
-      font-size: 14px;
+      font-size: 13.5px;
       cursor: pointer;
       transition: transform 0.12s ease, opacity 0.15s ease;
     }
@@ -318,7 +340,7 @@
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
-      cursor: grab;
+      cursor: pointer;
     }
     .wheel-wrap:active { cursor: grabbing; }
 
@@ -329,18 +351,18 @@
       overflow: visible;
     }
 
-    /* Центральный циферблат */
+    /* Центральный циферблат (без счётчика через /) */
     .hub-center {
       position: absolute;
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%);
-      width: 53%;
-      height: 53%;
+      width: 54.5%;
+      height: 54.5%;
       border-radius: 50%;
       background: radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.34) 70%);
       background-color: var(--bg-elevated);
-      border: 1px solid var(--border-strong);
+      border: 1.5px solid var(--border-strong);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -353,30 +375,21 @@
         0 6px 20px rgba(0, 0, 0, 0.25);
       pointer-events: none;
     }
-    .hub-counter {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      color: var(--text-primary);
-      opacity: 0.88;
-      font-variant-numeric: tabular-nums;
-      margin-bottom: 2px;
-    }
     .hub-cat {
-      font-size: 8.5px;
-      letter-spacing: 0.13em;
+      font-size: 9px;
+      letter-spacing: 0.14em;
       color: var(--text-secondary);
       font-weight: 700;
-      margin-bottom: 5px;
+      margin-bottom: 6px;
       text-transform: uppercase;
     }
     .hub-title {
-      font-size: 14.5px;
+      font-size: 15px;
       font-weight: 700;
-      line-height: 1.18;
+      line-height: 1.2;
       color: var(--text-primary);
       margin-bottom: 8px;
-      padding: 0 2px;
+      padding: 0 3px;
       word-break: break-word;
     }
     .hub-pill {
@@ -591,22 +604,17 @@
       <h1 id="appTitle">Eternal Love</h1>
     </header>
 
-    <section class="active-ticket" id="activeTicket">
-      <div class="active-ticket-top">
-        <span class="active-label">Активировано сейчас</span>
-        <span class="love-stamp">С огромной любовью</span>
-      </div>
-      <div class="active-title" id="activeTitle"></div>
-      <button class="btn-done" id="doneBtn" type="button">Готово</button>
+    <section class="active-section" id="activeSection" aria-live="polite">
+      <div class="active-section-label">Активировано сейчас</div>
+      <div class="active-list" id="activeList"></div>
     </section>
 
     <section class="chronograph-card" id="chronoCard">
       <div class="wheel-stage">
         <button class="nav-btn" id="prevBtn" type="button" aria-label="Предыдущий номер">‹</button>
         <div class="wheel-wrap" id="wheelWrap">
-          <svg class="wheel-svg" id="wheelSvg" viewBox="-162 -162 324 324"></svg>
+          <svg class="wheel-svg" id="wheelSvg" viewBox="0 0 286 286"></svg>
           <div class="hub-center">
-            <div class="hub-counter" id="hubCounter">01 / 09</div>
             <div class="hub-cat" id="hubCat">РЕЛАКС</div>
             <div class="hub-title" id="hubTitle">Массаж спины</div>
             <div class="hub-pill">БЕЗЛИМИТ ∞</div>
@@ -615,7 +623,7 @@
         <button class="nav-btn" id="nextBtn" type="button" aria-label="Следующий номер">›</button>
       </div>
 
-      <p class="wheel-hint">Крути колесо пальцем или нажимай на номера</p>
+      <p class="wheel-hint">Нажимай на номера или веди рамку по кругу</p>
 
       <div class="ticket-card" id="ticketCard">
         <div class="ticket-main">
@@ -639,8 +647,8 @@
 
   <div class="toast" id="toast"></div>
 
-  <!-- Версионирование ?v=9 сбрасывает кэш в Telegram WebView при обновлениях на GitHub Pages -->
-  <script src="./config.js?v=9"></script>
+  <!-- Версионирование ?v=10 сбрасывает кэш в Telegram WebView при обновлениях на GitHub Pages -->
+  <script src="./config.js?v=10"></script>
   <script>
     (function () {
       "use strict";
@@ -651,7 +659,7 @@
       let tg = null;
       let isAdmin = isTestParam;
       let storageKey = isAdmin ? CFG.STORAGE_KEY + "_test" : CFG.STORAGE_KEY;
-      let state = { selectedIndex: 0, activeItem: null, mode: "auto" };
+      let state = { selectedIndex: 0, activeTickets: [], mode: "auto" };
       let currentThemeObj = null;
 
       function safeGetStorage(key) {
@@ -670,15 +678,44 @@
           try {
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed === "object") {
+              let tickets = [];
+              if (Array.isArray(parsed.activeTickets)) {
+                tickets = parsed.activeTickets
+                  .filter((t) => t && typeof t === "object" && typeof t.title === "string" && t.title.trim())
+                  .map((t, i) => ({
+                    uid: typeof t.uid === "string" && t.uid ? t.uid : ("t_restored_" + Date.now() + "_" + i),
+                    id: typeof t.id === "string" ? t.id : "",
+                    num: typeof t.num === "string" && t.num ? t.num : "—",
+                    cat: typeof t.cat === "string" ? t.cat : "",
+                    title: t.title,
+                    activatedAt: Number.isFinite(Number(t.activatedAt)) ? Number(t.activatedAt) : Date.now()
+                  }));
+              }
+              // Миграция старого одиночного activeItem (если остался в localStorage)
+              if (!tickets.length && typeof parsed.activeItem === "string" && parsed.activeItem.trim()) {
+                const match = CFG.WHEEL_ITEMS.find((it) => it.title === parsed.activeItem);
+                tickets = [{
+                  uid: "t_migrated_" + Date.now(),
+                  id: match ? match.id : "",
+                  num: match ? match.num : "—",
+                  cat: match ? match.cat : "",
+                  title: parsed.activeItem,
+                  activatedAt: Date.now()
+                }];
+              }
+              const rawIdx = Number(parsed.selectedIndex);
+              const safeIdx = Number.isFinite(rawIdx)
+                ? Math.max(0, Math.min(CFG.WHEEL_ITEMS.length - 1, Math.round(rawIdx)))
+                : 0;
               return {
-                selectedIndex: Math.max(0, Math.min(CFG.WHEEL_ITEMS.length - 1, Number(parsed.selectedIndex) || 0)),
-                activeItem: typeof parsed.activeItem === "string" ? parsed.activeItem : null,
+                selectedIndex: safeIdx,
+                activeTickets: tickets,
                 mode: (parsed.mode === "auto" || (parsed.mode && CFG.THEMES[parsed.mode])) ? parsed.mode : "auto"
               };
             }
           } catch (_) {}
         }
-        return { selectedIndex: 0, activeItem: null, mode: "auto" };
+        return { selectedIndex: 0, activeTickets: [], mode: "auto" };
       }
 
       function saveState() {
@@ -2882,147 +2919,180 @@
         ThemeEffects.apply(theme.engine);
       }
 
-      /* ======================= ВРАЩАЮЩИЙСЯ ХРОНОГРАФ ======================= */
+      /* ======================= ХРОНОГРАФ С ПЛАВАЮЩЕЙ РАМКОЙ (ВИД v3 + ЦВЕТА v9) ======================= */
       const wheelSvg = document.getElementById("wheelSvg");
       const wheelWrap = document.getElementById("wheelWrap");
       const ns = "http://www.w3.org/2000/svg";
       const items = CFG.WHEEL_ITEMS;
       const count = items.length;
       const stepDeg = 360 / count;
-      const nodeRadius = 132;
-      // Активная ячейка находится на 9 часах (180°) — как на эталонном макете
-      const pointerDeg = 180;
+      const cx = 143;
+      const cy = 143;
+      const nodeRadius = 114;
+      const startDeg = -90; // 01 наверху (12 часов), далее по часовой стрелке
 
-      let wheelGroup = null;
+      let selectorGroup = null;
+      let selectorPill = null;
       let nodeEls = [];
-      let currentAngle = pointerDeg - state.selectedIndex * stepDeg;
+      let currentAngle = startDeg + state.selectedIndex * stepDeg;
       let targetAngle = currentAngle;
-      let velocity = 0;
       let dragging = false;
       let wheelRaf = null;
-      let lastIdxAnnounced = state.selectedIndex;
-
-      function buildWheel() {
-        wheelSvg.innerHTML = "";
-        nodeEls = [];
-
-        // Внешнее кольцо-безель
-        const outerRing = document.createElementNS(ns, "circle");
-        outerRing.setAttribute("cx", "0");
-        outerRing.setAttribute("cy", "0");
-        outerRing.setAttribute("r", "152");
-        outerRing.setAttribute("fill", "none");
-        outerRing.setAttribute("stroke", "var(--border-hairline)");
-        outerRing.setAttribute("stroke-width", "1");
-        wheelSvg.appendChild(outerRing);
-
-        // Внутренняя соединительная орбита
-        const trackRing = document.createElementNS(ns, "circle");
-        trackRing.setAttribute("cx", "0");
-        trackRing.setAttribute("cy", "0");
-        trackRing.setAttribute("r", String(nodeRadius));
-        trackRing.setAttribute("fill", "none");
-        trackRing.setAttribute("stroke", "var(--border-hairline)");
-        trackRing.setAttribute("stroke-width", "1.2");
-        trackRing.setAttribute("stroke-dasharray", "3 4");
-        wheelSvg.appendChild(trackRing);
-
-        // Указатель на 9 часах, направленный к центру циферблата
-        const needle = document.createElementNS(ns, "line");
-        needle.setAttribute("x1", "-113");
-        needle.setAttribute("y1", "0");
-        needle.setAttribute("x2", "-84");
-        needle.setAttribute("y2", "0");
-        needle.setAttribute("stroke", "var(--wheel-sel-fill, var(--accent))");
-        needle.setAttribute("stroke-width", "2.4");
-        needle.setAttribute("stroke-linecap", "round");
-        wheelSvg.appendChild(needle);
-
-        wheelGroup = document.createElementNS(ns, "g");
-        wheelSvg.appendChild(wheelGroup);
-
-        // Тонкие деления безеля
-        for (let t = 0; t < 36; t++) {
-          const deg = t * 10;
-          const rad = (deg * Math.PI) / 180;
-          const isMajor = t % 4 === 0;
-          const r1 = isMajor ? 144 : 147;
-          const r2 = 152;
-          const tick = document.createElementNS(ns, "line");
-          tick.setAttribute("x1", (Math.cos(rad) * r1).toFixed(1));
-          tick.setAttribute("y1", (Math.sin(rad) * r1).toFixed(1));
-          tick.setAttribute("x2", (Math.cos(rad) * r2).toFixed(1));
-          tick.setAttribute("y2", (Math.sin(rad) * r2).toFixed(1));
-          tick.setAttribute("stroke", isMajor ? "var(--border-strong)" : "var(--border-hairline)");
-          tick.setAttribute("stroke-width", isMajor ? "1.6" : "1");
-          wheelGroup.appendChild(tick);
-        }
-
-        // 9 кликабельных узлов
-        items.forEach((item, idx) => {
-          const deg = idx * stepDeg;
-          const rad = (deg * Math.PI) / 180;
-          const x = Math.cos(rad) * nodeRadius;
-          const y = Math.sin(rad) * nodeRadius;
-
-          const node = document.createElementNS(ns, "g");
-          node.style.cursor = "pointer";
-
-          const pill = document.createElementNS(ns, "rect");
-          pill.setAttribute("x", "-15");
-          pill.setAttribute("y", "-12");
-          pill.setAttribute("width", "30");
-          pill.setAttribute("height", "24");
-          pill.setAttribute("rx", "6");
-          pill.setAttribute("fill", "var(--bg-elevated)");
-          pill.setAttribute("stroke", "var(--border-hairline)");
-          pill.setAttribute("stroke-width", "1.2");
-
-          const label = document.createElementNS(ns, "text");
-          label.setAttribute("x", "0");
-          label.setAttribute("y", "3.8");
-          label.setAttribute("text-anchor", "middle");
-          label.setAttribute("font-size", "10.5");
-          label.setAttribute("font-weight", "700");
-          label.setAttribute("fill", "var(--text-primary)");
-          label.textContent = item.num;
-
-          node.appendChild(pill);
-          node.appendChild(label);
-          node.addEventListener("click", (e) => {
-            if (dragMoved) return;
-            e.stopPropagation();
-            selectIndex(idx, true);
-          });
-
-          wheelGroup.appendChild(node);
-          nodeEls.push({ node, pill, label, x, y });
-        });
-
-        renderWheelTransform();
-        updateSelectionUI(state.selectedIndex);
-      }
 
       function normalizeIdx(raw) {
         return ((raw % count) + count) % count;
       }
 
-      function indexFromAngle(ang) {
-        return normalizeIdx(Math.round((pointerDeg - ang) / stepDeg));
+      function indexToAngle(idx) {
+        return startDeg + idx * stepDeg;
+      }
+
+      function shortestDeltaDeg(fromDeg, toDeg) {
+        let d = (toDeg - fromDeg) % 360;
+        if (d > 180) d -= 360;
+        if (d < -180) d += 360;
+        return d;
+      }
+
+      function positionSelector(angDeg) {
+        if (!selectorGroup) return;
+        const rad = (angDeg * Math.PI) / 180;
+        const x = cx + Math.cos(rad) * nodeRadius;
+        const y = cy + Math.sin(rad) * nodeRadius;
+        selectorGroup.setAttribute("transform", `translate(${x.toFixed(2)}, ${y.toFixed(2)})`);
+      }
+
+      function buildWheel() {
+        wheelSvg.innerHTML = "";
+        nodeEls = [];
+
+        // Внешний тонкий безель (как в v3)
+        const bezelRing = document.createElementNS(ns, "circle");
+        bezelRing.setAttribute("cx", String(cx));
+        bezelRing.setAttribute("cy", String(cy));
+        bezelRing.setAttribute("r", "138");
+        bezelRing.setAttribute("fill", "none");
+        bezelRing.setAttribute("stroke", "var(--border-hairline)");
+        bezelRing.setAttribute("stroke-width", "1");
+        bezelRing.setAttribute("opacity", "0.55");
+        wheelSvg.appendChild(bezelRing);
+
+        // Сплошная орбита, на которой стоят номера 01–09 (как в v3)
+        const trackRing = document.createElementNS(ns, "circle");
+        trackRing.setAttribute("cx", String(cx));
+        trackRing.setAttribute("cy", String(cy));
+        trackRing.setAttribute("r", String(nodeRadius));
+        trackRing.setAttribute("fill", "none");
+        trackRing.setAttribute("stroke", "var(--border-hairline)");
+        trackRing.setAttribute("stroke-width", "1.5");
+        wheelSvg.appendChild(trackRing);
+
+        // Внутренняя пунктирная орбита вокруг циферблата (как в v3)
+        const innerRing = document.createElementNS(ns, "circle");
+        innerRing.setAttribute("cx", String(cx));
+        innerRing.setAttribute("cy", String(cy));
+        innerRing.setAttribute("r", "89");
+        innerRing.setAttribute("fill", "none");
+        innerRing.setAttribute("stroke", "var(--border-hairline)");
+        innerRing.setAttribute("stroke-width", "1");
+        innerRing.setAttribute("stroke-dasharray", "3 5");
+        wheelSvg.appendChild(innerRing);
+
+        // 36 неподвижных делений безеля (как в v3)
+        for (let t = 0; t < 36; t++) {
+          const rad = ((startDeg + t * 10) * Math.PI) / 180;
+          const isMajor = t % 4 === 0;
+          const r1 = isMajor ? 131 : 134;
+          const r2 = 138;
+          const tick = document.createElementNS(ns, "line");
+          tick.setAttribute("x1", (cx + Math.cos(rad) * r1).toFixed(1));
+          tick.setAttribute("y1", (cy + Math.sin(rad) * r1).toFixed(1));
+          tick.setAttribute("x2", (cx + Math.cos(rad) * r2).toFixed(1));
+          tick.setAttribute("y2", (cy + Math.sin(rad) * r2).toFixed(1));
+          tick.setAttribute("stroke", isMajor ? "var(--border-strong)" : "var(--border-hairline)");
+          tick.setAttribute("stroke-width", isMajor ? "1.6" : "0.9");
+          wheelSvg.appendChild(tick);
+        }
+
+        // Неподвижные капсулы под номерами 01–09 (размер 40×36, rx 10 — как в v3)
+        const baseLayer = document.createElementNS(ns, "g");
+        wheelSvg.appendChild(baseLayer);
+
+        // Плавающая рамка выбора (размер 44×40, rx 12 — как в v3, цвета из v9 config.js)
+        selectorGroup = document.createElementNS(ns, "g");
+        selectorGroup.style.pointerEvents = "none";
+        selectorPill = document.createElementNS(ns, "rect");
+        selectorPill.setAttribute("x", "-22");
+        selectorPill.setAttribute("y", "-20");
+        selectorPill.setAttribute("width", "44");
+        selectorPill.setAttribute("height", "40");
+        selectorPill.setAttribute("rx", "12");
+        selectorGroup.appendChild(selectorPill);
+        wheelSvg.appendChild(selectorGroup);
+
+        // Верхний слой: неподвижные вертикальные цифры и клик-зоны
+        const labelLayer = document.createElementNS(ns, "g");
+        wheelSvg.appendChild(labelLayer);
+
+        items.forEach((item, idx) => {
+          const rad = (indexToAngle(idx) * Math.PI) / 180;
+          const x = cx + Math.cos(rad) * nodeRadius;
+          const y = cy + Math.sin(rad) * nodeRadius;
+
+          const basePill = document.createElementNS(ns, "rect");
+          basePill.setAttribute("x", (x - 20).toFixed(1));
+          basePill.setAttribute("y", (y - 18).toFixed(1));
+          basePill.setAttribute("width", "40");
+          basePill.setAttribute("height", "36");
+          basePill.setAttribute("rx", "10");
+          basePill.setAttribute("fill", "var(--bg-elevated)");
+          basePill.setAttribute("stroke", "var(--border-hairline)");
+          basePill.setAttribute("stroke-width", "1");
+          baseLayer.appendChild(basePill);
+
+          const node = document.createElementNS(ns, "g");
+          node.setAttribute("transform", `translate(${x.toFixed(1)}, ${y.toFixed(1)})`);
+          node.style.cursor = "pointer";
+
+          const hit = document.createElementNS(ns, "rect");
+          hit.setAttribute("x", "-24");
+          hit.setAttribute("y", "-22");
+          hit.setAttribute("width", "48");
+          hit.setAttribute("height", "44");
+          hit.setAttribute("fill", "transparent");
+
+          const label = document.createElementNS(ns, "text");
+          label.setAttribute("x", "0");
+          label.setAttribute("y", "4.8");
+          label.setAttribute("text-anchor", "middle");
+          label.setAttribute("font-size", "13.5");
+          label.setAttribute("font-weight", "700");
+          label.setAttribute("font-family", "ui-monospace, 'SF Mono', Menlo, Consolas, monospace");
+          label.setAttribute("fill", "var(--text-primary)");
+          label.textContent = item.num;
+
+          node.appendChild(hit);
+          node.appendChild(label);
+          node.addEventListener("click", (e) => {
+            e.stopPropagation();
+            selectIndex(idx, true);
+          });
+          labelLayer.appendChild(node);
+          nodeEls.push({ label, basePill });
+        });
+
+        currentAngle = indexToAngle(state.selectedIndex);
+        targetAngle = currentAngle;
+        positionSelector(currentAngle);
+        updateSelectionUI(state.selectedIndex);
       }
 
       function renderWheelTransform() {
-        if (!wheelGroup) return;
-        wheelGroup.setAttribute("transform", `rotate(${currentAngle.toFixed(2)})`);
-        // Цифры всегда остаются вертикальными и читаемыми
-        nodeEls.forEach((n) => {
-          n.node.setAttribute("transform", `translate(${n.x.toFixed(1)}, ${n.y.toFixed(1)}) rotate(${(-currentAngle).toFixed(2)})`);
-        });
+        positionSelector(currentAngle);
       }
 
       function updateSelectionUI(idx) {
         const item = items[idx];
-        document.getElementById("hubCounter").textContent = `${item.num} / ${String(count).padStart(2, "0")}`;
         document.getElementById("hubCat").textContent = item.cat;
         document.getElementById("hubTitle").textContent = item.title;
         document.getElementById("ticketNum").textContent = `№ ${item.num} • БЕЗЛИМИТ`;
@@ -3036,154 +3106,194 @@
         const selText = vars["--wheel-sel-text"] || vars["--btn-text"] || "var(--btn-text)";
         const selGlow = vars["--wheel-sel-glow"] || "none";
 
+        if (selectorPill) {
+          selectorPill.setAttribute("fill", selFill);
+          selectorPill.setAttribute("stroke", selStroke);
+          selectorPill.setAttribute("stroke-width", selStrokeW);
+          selectorPill.style.filter = selGlow;
+        }
         nodeEls.forEach((n, i) => {
           const sel = i === idx;
-          n.pill.setAttribute("fill", sel ? selFill : "var(--bg-elevated)");
-          n.pill.setAttribute("stroke", sel ? selStroke : "var(--border-hairline)");
-          n.pill.setAttribute("stroke-width", sel ? selStrokeW : "1.1");
-          n.pill.setAttribute("transform", sel ? "scale(1.14)" : "scale(1)");
-          n.pill.style.filter = sel ? selGlow : "none";
+          n.basePill.setAttribute("opacity", sel ? "0" : "1");
           n.label.setAttribute("fill", sel ? selText : "var(--text-primary)");
+          n.label.setAttribute("transform", sel ? "scale(1.06)" : "scale(1)");
         });
       }
 
       function runWheelAnim() {
         if (wheelRaf !== null) return;
         function tick() {
-          if (dragging) {
-            wheelRaf = null;
-            return;
-          }
-          if (Math.abs(velocity) > 0.12) {
-            currentAngle += velocity;
-            velocity *= 0.90;
-            const liveIdx = indexFromAngle(currentAngle);
-            if (liveIdx !== lastIdxAnnounced) {
-              lastIdxAnnounced = liveIdx;
-              updateSelectionUI(liveIdx);
-              haptic("select");
-            }
-            renderWheelTransform();
-            wheelRaf = requestAnimationFrame(tick);
-            return;
-          }
-          if (Math.abs(velocity) > 0) {
-            velocity = 0;
-            const snappedStep = Math.round((pointerDeg - currentAngle) / stepDeg);
-            targetAngle = pointerDeg - snappedStep * stepDeg;
-            state.selectedIndex = normalizeIdx(snappedStep);
-            saveState();
-            updateSelectionUI(state.selectedIndex);
-          }
-          const diff = targetAngle - currentAngle;
+          const diff = shortestDeltaDeg(currentAngle, targetAngle);
           if (Math.abs(diff) > 0.15) {
-            currentAngle += diff * 0.22;
-            renderWheelTransform();
+            currentAngle += diff * 0.24;
+            positionSelector(currentAngle);
             wheelRaf = requestAnimationFrame(tick);
           } else {
             currentAngle = targetAngle;
-            renderWheelTransform();
+            positionSelector(currentAngle);
             wheelRaf = null;
           }
         }
         wheelRaf = requestAnimationFrame(tick);
       }
 
-      function selectIndex(idx, useShortest) {
+      function selectIndex(idx, animate) {
         const cleanIdx = normalizeIdx(idx);
-        const curStep = Math.round((pointerDeg - currentAngle) / stepDeg);
-        let targetStep = cleanIdx;
-        if (useShortest) {
-          let delta = normalizeIdx(cleanIdx - normalizeIdx(curStep));
-          if (delta > count / 2) delta -= count;
-          targetStep = curStep + delta;
-        }
+        const changed = cleanIdx !== state.selectedIndex;
         state.selectedIndex = cleanIdx;
-        lastIdxAnnounced = cleanIdx;
-        velocity = 0;
-        targetAngle = pointerDeg - targetStep * stepDeg;
+        targetAngle = indexToAngle(cleanIdx);
         saveState();
         updateSelectionUI(cleanIdx);
-        haptic("select");
-        runWheelAnim();
+        if (animate) {
+          if (changed) haptic("select");
+          runWheelAnim();
+        } else {
+          if (wheelRaf !== null) {
+            cancelAnimationFrame(wheelRaf);
+            wheelRaf = null;
+          }
+          currentAngle = targetAngle;
+          positionSelector(currentAngle);
+        }
       }
-
-      let lastPtrAngle = 0;
-      let dragMoved = false;
 
       function pointerAngle(e) {
         const rect = wheelWrap.getBoundingClientRect();
         return (Math.atan2(e.clientY - (rect.top + rect.height / 2), e.clientX - (rect.left + rect.width / 2)) * 180) / Math.PI;
       }
 
+      function angleToNearestIdx(angDeg) {
+        const rel = ((angDeg - startDeg) % 360 + 360) % 360;
+        return normalizeIdx(Math.round(rel / stepDeg));
+      }
+
       wheelWrap.addEventListener("pointerdown", (e) => {
         if (e.target.closest(".hub-center")) return;
         dragging = true;
-        dragMoved = false;
-        velocity = 0;
-        lastPtrAngle = pointerAngle(e);
         if (wheelWrap.setPointerCapture) {
           try { wheelWrap.setPointerCapture(e.pointerId); } catch (_) {}
         }
+        selectIndex(angleToNearestIdx(pointerAngle(e)), true);
       });
 
       wheelWrap.addEventListener("pointermove", (e) => {
         if (!dragging) return;
-        const ang = pointerAngle(e);
-        let delta = ang - lastPtrAngle;
-        if (delta > 180) delta -= 360;
-        if (delta < -180) delta += 360;
-        if (Math.abs(delta) > 1.2) dragMoved = true;
-        currentAngle += delta;
-        velocity = delta * 0.92;
-        lastPtrAngle = ang;
-        renderWheelTransform();
-        const liveIdx = indexFromAngle(currentAngle);
-        if (liveIdx !== lastIdxAnnounced) {
-          lastIdxAnnounced = liveIdx;
-          updateSelectionUI(liveIdx);
-          haptic("select");
-        }
+        const nearest = angleToNearestIdx(pointerAngle(e));
+        if (nearest !== state.selectedIndex) selectIndex(nearest, true);
       });
 
-      function endDrag() {
+      function stopDrag(e) {
         if (!dragging) return;
         dragging = false;
-        if (Math.abs(velocity) < 0.8) {
-          velocity = 0;
-          const snappedStep = Math.round((pointerDeg - currentAngle) / stepDeg);
-          targetAngle = pointerDeg - snappedStep * stepDeg;
-          state.selectedIndex = normalizeIdx(snappedStep);
-          saveState();
-          updateSelectionUI(state.selectedIndex);
+        if (e && wheelWrap.releasePointerCapture) {
+          try { wheelWrap.releasePointerCapture(e.pointerId); } catch (_) {}
         }
-        runWheelAnim();
-        setTimeout(() => { dragMoved = false; }, 60);
       }
-      wheelWrap.addEventListener("pointerup", endDrag);
-      wheelWrap.addEventListener("pointercancel", endDrag);
+      wheelWrap.addEventListener("pointerup", stopDrag);
+      wheelWrap.addEventListener("pointercancel", stopDrag);
 
-      /* ======================= АКТИВАЦИЯ И СВАЙП ======================= */
+      /* ======================= АКТИВАЦИЯ, СТЕК СЕРТИФИКАТОВ И СВАЙП ======================= */
+      function formatActivatedAt(ts) {
+        const d = new Date(Number.isFinite(ts) ? ts : Date.now());
+        const dd = String(d.getDate()).padStart(2, "0");
+        const mo = String(d.getMonth() + 1).padStart(2, "0");
+        const hh = String(d.getHours()).padStart(2, "0");
+        const mm = String(d.getMinutes()).padStart(2, "0");
+        return `${dd}.${mo} • ${hh}:${mm}`;
+      }
+
+      function buildActiveCardEl(t) {
+        const card = document.createElement("div");
+        card.className = "active-ticket";
+        card.setAttribute("data-uid", t.uid);
+
+        const top = document.createElement("div");
+        top.className = "active-ticket-top";
+
+        const meta = document.createElement("span");
+        meta.className = "active-meta";
+        const timeStr = formatActivatedAt(t.activatedAt);
+        meta.textContent = (t.num && t.num !== "—") ? `№ ${t.num} • ${timeStr}` : timeStr;
+
+        const stamp = document.createElement("span");
+        stamp.className = "love-stamp";
+        stamp.textContent = "С огромной любовью";
+
+        top.appendChild(meta);
+        top.appendChild(stamp);
+
+        const title = document.createElement("div");
+        title.className = "active-title";
+        title.textContent = t.title;
+
+        const doneBtn = document.createElement("button");
+        doneBtn.type = "button";
+        doneBtn.className = "btn-done";
+        doneBtn.textContent = "Готово";
+        doneBtn.addEventListener("click", () => {
+          if (card.dataset.dismissing === "1") return;
+          card.dataset.dismissing = "1";
+          state.activeTickets = state.activeTickets.filter((x) => x.uid !== t.uid);
+          saveState();
+          card.classList.add("dismissing");
+          haptic("notify", "success");
+          showToast("Исполнено с любовью");
+          setTimeout(() => {
+            if (card.parentNode) card.parentNode.removeChild(card);
+            const section = document.getElementById("activeSection");
+            const list = document.getElementById("activeList");
+            if (!state.activeTickets.length && !list.children.length) {
+              section.classList.remove("visible");
+            }
+          }, 240);
+        });
+
+        card.appendChild(top);
+        card.appendChild(title);
+        card.appendChild(doneBtn);
+        return card;
+      }
+
       function renderActiveTicket() {
-        const box = document.getElementById("activeTicket");
-        box.classList.remove("dismissing");
-        if (state.activeItem) {
-          document.getElementById("activeTitle").textContent = state.activeItem;
-          box.classList.add("visible");
-        } else {
-          box.classList.remove("visible");
+        const section = document.getElementById("activeSection");
+        const list = document.getElementById("activeList");
+        list.innerHTML = "";
+        if (!Array.isArray(state.activeTickets) || !state.activeTickets.length) {
+          section.classList.remove("visible");
+          return;
         }
+        section.classList.add("visible");
+        const frag = document.createDocumentFragment();
+        state.activeTickets.forEach((t) => {
+          frag.appendChild(buildActiveCardEl(t));
+        });
+        list.appendChild(frag);
       }
 
       function activateCurrent() {
         const item = items[state.selectedIndex];
-        state.activeItem = item.title;
+        const ticket = {
+          uid: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+          id: item.id,
+          num: item.num,
+          cat: item.cat,
+          title: item.title,
+          activatedAt: Date.now()
+        };
+        if (!Array.isArray(state.activeTickets)) state.activeTickets = [];
+        state.activeTickets.unshift(ticket);
         saveState();
+
         const card = document.getElementById("ticketCard");
         card.classList.remove("ripping");
         void card.offsetWidth;
         card.classList.add("ripping");
-        renderActiveTicket();
+
+        const section = document.getElementById("activeSection");
+        const list = document.getElementById("activeList");
+        section.classList.add("visible");
+        list.insertBefore(buildActiveCardEl(ticket), list.firstChild);
+
         haptic("impact", "medium");
         showToast("Сертификат активирован");
       }
@@ -3229,18 +3339,6 @@
       document.getElementById("nextBtn").addEventListener("click", () => selectIndex(state.selectedIndex + 1, true));
       document.getElementById("activateBtn").addEventListener("click", activateCurrent);
 
-      document.getElementById("doneBtn").addEventListener("click", () => {
-        const box = document.getElementById("activeTicket");
-        box.classList.add("dismissing");
-        haptic("notify", "success");
-        showToast("Исполнено с любовью");
-        setTimeout(() => {
-          state.activeItem = null;
-          saveState();
-          renderActiveTicket();
-        }, 250);
-      });
-
       themeSelect.addEventListener("change", () => {
         state.mode = themeSelect.value;
         saveState();
@@ -3249,11 +3347,14 @@
 
       document.getElementById("resetBtn").addEventListener("click", () => {
         safeRemoveStorage(storageKey);
-        state = { selectedIndex: 0, activeItem: null, mode: "auto" };
+        state = { selectedIndex: 0, activeTickets: [], mode: "auto" };
         themeSelect.value = "auto";
-        currentAngle = pointerDeg;
-        targetAngle = pointerDeg;
-        lastIdxAnnounced = 0;
+        if (wheelRaf !== null) {
+          cancelAnimationFrame(wheelRaf);
+          wheelRaf = null;
+        }
+        currentAngle = startDeg;
+        targetAngle = startDeg;
         applyTheme();
         renderWheelTransform();
         updateSelectionUI(0);
@@ -3275,9 +3376,12 @@
           storageKey = isAdmin ? CFG.STORAGE_KEY + "_test" : CFG.STORAGE_KEY;
           state = loadState();
           themeSelect.value = state.mode || "auto";
-          currentAngle = pointerDeg - state.selectedIndex * stepDeg;
+          if (wheelRaf !== null) {
+            cancelAnimationFrame(wheelRaf);
+            wheelRaf = null;
+          }
+          currentAngle = indexToAngle(state.selectedIndex);
           targetAngle = currentAngle;
-          lastIdxAnnounced = state.selectedIndex;
           renderWheelTransform();
           updateSelectionUI(state.selectedIndex);
           renderActiveTicket();
@@ -3291,9 +3395,8 @@
       populateThemeSelect();
       state = loadState();
       themeSelect.value = state.mode || "auto";
-      currentAngle = pointerDeg - state.selectedIndex * stepDeg;
+      currentAngle = indexToAngle(state.selectedIndex);
       targetAngle = currentAngle;
-      lastIdxAnnounced = state.selectedIndex;
       adminBar.classList.toggle("visible", isAdmin);
 
       buildWheel();
