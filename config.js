@@ -7,6 +7,9 @@ window.PASS_CONFIG = {
 
   APP_TITLE: "Eternal Love",
 
+  /* Ссылка на Vercel-функцию для уведомлений в Telegram */
+  NOTIFY_URL: "https://hny-phi-five.vercel.app/api/notify",
+
   /* 8 тем оформления (men_day / 23 февраля удалена) */
   THEMES: {
     new_year: {

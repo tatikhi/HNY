@@ -647,8 +647,8 @@
 
   <div class="toast" id="toast"></div>
 
-  <!-- Версионирование ?v=10 сбрасывает кэш в Telegram WebView при обновлениях на GitHub Pages -->
-  <script src="./config.js?v=10"></script>
+  <!-- Версионирование ?v=11 сбрасывает кэш в Telegram WebView при обновлениях на GitHub Pages -->
+  <script src="./config.js?v=11"></script>
   <script>
     (function () {
       "use strict";
@@ -3235,6 +3235,7 @@
           card.dataset.dismissing = "1";
           state.activeTickets = state.activeTickets.filter((x) => x.uid !== t.uid);
           saveState();
+          sendNotify(t, "done");
           card.classList.add("dismissing");
           haptic("notify", "success");
           showToast("Исполнено с любовью");
@@ -3270,6 +3271,25 @@
         list.appendChild(frag);
       }
 
+      function sendNotify(ticket, action) {
+        if (!CFG.NOTIFY_URL) return;
+        const userName =
+          tg && tg.initDataUnsafe && tg.initDataUnsafe.user
+            ? [tg.initDataUnsafe.user.first_name, tg.initDataUnsafe.user.username ? "@" + tg.initDataUnsafe.user.username : ""].filter(Boolean).join(" ")
+            : "";
+        fetch(CFG.NOTIFY_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            num: ticket.num,
+            title: ticket.title,
+            cat: ticket.cat,
+            userName,
+            action: action || "activate"
+          })
+        }).catch(() => {});
+      }
+
       function activateCurrent() {
         const item = items[state.selectedIndex];
         const ticket = {
@@ -3283,6 +3303,7 @@
         if (!Array.isArray(state.activeTickets)) state.activeTickets = [];
         state.activeTickets.unshift(ticket);
         saveState();
+        sendNotify(ticket, "activate");
 
         const card = document.getElementById("ticketCard");
         card.classList.remove("ripping");
