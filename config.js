@@ -1,215 +1,251 @@
-/* Конфигурация приложения Eternal Love (Telegram Mini App)
- * После любых изменений в этом файле обновите ?v=9 на ?v=10 в index.html,
- * чтобы Telegram подхватил свежую версию без кэша.
- */
+/* Eternal Love — Конфигурация Telegram Mini App (GitHub Pages) */
 window.PASS_CONFIG = {
   STORAGE_KEY: "eternal_love_2027_chronograph_v2",
 
-  /* Числовой Telegram ID администратора — «Режим теста» виден только ему
-   * (а также при открытии ссылки с ?test=1 в браузере).
-   */
+  /* Твой числовой Telegram ID (положительный) — панель тестирования видна только тебе */
   ADMIN_IDS: [30710781],
 
   APP_TITLE: "Eternal Love",
 
-  /* Все 8 тем оформления (23 февраля / men_day удалена по запросу) */
+  /* 8 тем оформления (men_day / 23 февраля удалена) */
   THEMES: {
     new_year: {
-      name: "Новый год (Ель и огни)",
+      name: "Новый год (Ель Вариант 2)",
       label: "НОВЫЙ ГОД 2027",
       engine: "spruce",
+      tgHeader: "#04100A",
       vars: {
-        "--bg-base": "#061711",
-        "--bg-surface": "rgba(11, 31, 24, 0.72)",
-        "--bg-elevated": "rgba(22, 46, 36, 0.86)",
-        "--border-hairline": "rgba(245, 196, 105, 0.18)",
+        "--bg-base": "#04100A",
+        "--bg-surface": "rgba(7, 25, 16, 0.74)",
+        "--bg-elevated": "rgba(12, 38, 24, 0.84)",
+        "--border-hairline": "rgba(251, 191, 36, 0.18)",
         "--border-strong": "rgba(225, 29, 72, 0.48)",
-        "--text-primary": "#FFF7ED",
-        "--text-secondary": "#B9D1C5",
-        "--accent": "#E11D48",
-        "--accent-bright": "#F7CE76",
-        "--accent-tint": "rgba(225, 29, 72, 0.16)",
-        "--accent-glow": "rgba(247, 206, 118, 0.50)",
-        "--frame-color": "#F7CE76",
-        "--btn-text": "#FFF8F1",
+        "--text-primary": "#F8FAF9",
+        "--text-secondary": "#A7C4B5",
+        "--accent": "#DC2626",
+        "--accent-bright": "#FDA4AF",
+        "--accent-tint": "rgba(220, 38, 38, 0.18)",
+        "--btn-text": "#FFF7F7",
+        "--gold": "#FBBF24",
         "--love": "#FB7185",
-        "--hub-bg": "rgba(7, 24, 18, 0.84)"
+        "--particle-color": "#F1F5F9",
+        "--wheel-sel-fill": "#DC2626",
+        "--wheel-sel-stroke": "#DC2626",
+        "--wheel-sel-stroke-width": "1.6",
+        "--wheel-sel-text": "#FFF7F7",
+        "--wheel-sel-glow": "none"
       }
     },
     winter: {
       name: "Зима (Морозный сапфир)",
       label: "ЗИМА 2027",
       engine: "snowflakes",
+      tgHeader: "#060B16",
       vars: {
         "--bg-base": "#060B16",
-        "--bg-surface": "rgba(12, 21, 38, 0.78)",
-        "--bg-elevated": "rgba(19, 32, 56, 0.88)",
-        "--border-hairline": "rgba(125, 211, 252, 0.16)",
+        "--bg-surface": "rgba(12, 21, 38, 0.76)",
+        "--bg-elevated": "rgba(19, 32, 56, 0.86)",
+        "--border-hairline": "rgba(125, 211, 252, 0.15)",
         "--border-strong": "rgba(125, 211, 252, 0.36)",
         "--text-primary": "#F1F6FC",
-        "--text-secondary": "#8FA6C7",
+        "--text-secondary": "#8397B5",
         "--accent": "#7DD3FC",
         "--accent-bright": "#BAE6FD",
         "--accent-tint": "rgba(125, 211, 252, 0.12)",
-        "--accent-glow": "rgba(125, 211, 252, 0.50)",
-        "--frame-color": "#7DD3FC",
-        "--btn-text": "#04101F",
+        "--btn-text": "#060B16",
+        "--gold": "#7DD3FC",
         "--love": "#FB7185",
-        "--hub-bg": "rgba(8, 15, 29, 0.86)"
+        "--particle-color": "#E0F2FE",
+        "--wheel-sel-fill": "#7DD3FC",
+        "--wheel-sel-stroke": "#BAE6FD",
+        "--wheel-sel-stroke-width": "1.6",
+        "--wheel-sel-text": "#060B16",
+        "--wheel-sel-glow": "none"
       }
     },
     anniversary: {
       name: "28.01 — 15 лет свадьбы",
       label: "15 ЛЕТ НАШЕЙ СЕМЬЕ",
       engine: "fire",
+      tgHeader: "#0A080B",
       vars: {
-        "--bg-base": "#110608",
-        "--bg-surface": "rgba(26, 12, 16, 0.74)",
-        "--bg-elevated": "rgba(40, 19, 24, 0.86)",
-        "--border-hairline": "rgba(229, 231, 235, 0.18)",
-        "--border-strong": "rgba(225, 29, 72, 0.45)",
-        "--text-primary": "#F8FAFC",
-        "--text-secondary": "#C5A9B0",
-        "--accent": "#E5E7EB",
-        "--accent-bright": "#FDE68A",
-        "--accent-tint": "rgba(225, 29, 72, 0.15)",
-        "--accent-glow": "rgba(244, 63, 94, 0.50)",
-        "--frame-color": "#F43F5E",
-        "--btn-text": "#1C080E",
+        "--bg-base": "#0A080B",
+        "--bg-surface": "rgba(20, 13, 17, 0.74)",
+        "--bg-elevated": "rgba(31, 19, 24, 0.84)",
+        "--border-hairline": "rgba(244, 63, 94, 0.22)",
+        "--border-strong": "rgba(226, 232, 240, 0.38)",
+        "--text-primary": "#FAF5F8",
+        "--text-secondary": "#B7A3AE",
+        "--accent": "#E2E8F0",
+        "--accent-bright": "#FFFFFF",
+        "--accent-tint": "rgba(244, 63, 94, 0.14)",
+        "--btn-text": "#0A080B",
+        "--gold": "#FDBA74",
         "--love": "#F43F5E",
-        "--hub-bg": "rgba(17, 7, 10, 0.85)"
+        "--particle-color": "#FDA4AF",
+        "--wheel-sel-fill": "#DC2626",
+        "--wheel-sel-stroke": "#DC2626",
+        "--wheel-sel-stroke-width": "1.6",
+        "--wheel-sel-text": "#FFF7F7",
+        "--wheel-sel-glow": "none"
       }
     },
     valentine: {
       name: "14.02 — День влюблённых",
       label: "14 ФЕВРАЛЯ",
       engine: "hearts",
+      tgHeader: "#110609",
       vars: {
         "--bg-base": "#110609",
         "--bg-surface": "rgba(27, 11, 16, 0.76)",
-        "--bg-elevated": "rgba(42, 16, 25, 0.88)",
+        "--bg-elevated": "rgba(40, 17, 24, 0.86)",
         "--border-hairline": "rgba(251, 113, 133, 0.18)",
         "--border-strong": "rgba(251, 113, 133, 0.42)",
         "--text-primary": "#FFF5F6",
-        "--text-secondary": "#B9919A",
+        "--text-secondary": "#B9939B",
         "--accent": "#FB7185",
         "--accent-bright": "#FECDD3",
         "--accent-tint": "rgba(251, 113, 133, 0.14)",
-        "--accent-glow": "rgba(251, 113, 133, 0.55)",
-        "--frame-color": "#FB7185",
-        "--btn-text": "#160409",
+        "--btn-text": "#110609",
+        "--gold": "#FECDD3",
         "--love": "#FF4D6D",
-        "--hub-bg": "rgba(20, 8, 12, 0.85)"
+        "--particle-color": "#FDA4AF",
+        "--wheel-sel-fill": "#FB7185",
+        "--wheel-sel-stroke": "#FB7185",
+        "--wheel-sel-stroke-width": "1.6",
+        "--wheel-sel-text": "#110609",
+        "--wheel-sel-glow": "none"
       }
     },
     birthday: {
       name: "18.03 — День рождения",
       label: "С ДНЁМ РОЖДЕНИЯ, РОДНОЙ!❤️",
       engine: "fireworks",
+      tgHeader: "#050D21",
       vars: {
-        "--bg-base": "#040A1A",
-        "--bg-surface": "rgba(10, 22, 48, 0.74)",
-        "--bg-elevated": "rgba(17, 36, 74, 0.86)",
-        "--border-hairline": "rgba(245, 197, 66, 0.22)",
-        "--border-strong": "rgba(245, 197, 66, 0.48)",
-        "--text-primary": "#FFFDF7",
-        "--text-secondary": "#9CB2D9",
-        "--accent": "#F5C542",
+        "--bg-base": "#050D21",
+        "--bg-surface": "rgba(11, 24, 56, 0.74)",
+        "--bg-elevated": "rgba(18, 37, 82, 0.84)",
+        "--border-hairline": "rgba(245, 196, 81, 0.22)",
+        "--border-strong": "rgba(253, 230, 138, 0.42)",
+        "--text-primary": "#F8FAFC",
+        "--text-secondary": "#B8C7E0",
+        "--accent": "#F5C451",
         "--accent-bright": "#FDE68A",
-        "--accent-tint": "rgba(245, 197, 66, 0.14)",
-        "--accent-glow": "rgba(245, 197, 66, 0.55)",
-        "--frame-color": "#F5C542",
-        "--btn-text": "#0B1120",
+        "--accent-tint": "rgba(245, 196, 81, 0.15)",
+        "--btn-text": "#050D21",
+        "--gold": "#FDE68A",
         "--love": "#FB7185",
-        "--hub-bg": "rgba(6, 15, 38, 0.84)"
+        "--particle-color": "#FDE68A",
+        "--wheel-sel-fill": "#F5C451",
+        "--wheel-sel-stroke": "#F5C451",
+        "--wheel-sel-stroke-width": "1.6",
+        "--wheel-sel-text": "#050D21",
+        "--wheel-sel-glow": "none"
       }
     },
     spring: {
       name: "Весна (Солнце и зелень)",
       label: "ВЕСНА 2027",
       engine: "spring",
+      tgHeader: "#091B15",
       vars: {
-        "--bg-base": "#05140E",
-        "--bg-surface": "rgba(10, 31, 24, 0.72)",
-        "--bg-elevated": "rgba(17, 46, 36, 0.84)",
-        "--border-hairline": "rgba(110, 231, 183, 0.18)",
-        "--border-strong": "rgba(52, 211, 153, 0.40)",
-        "--text-primary": "#F2FCF7",
-        "--text-secondary": "#95BCA9",
-        "--accent": "#34D399",
-        "--accent-bright": "#FDE68A",
-        "--accent-tint": "rgba(52, 211, 153, 0.14)",
-        "--accent-glow": "rgba(52, 211, 153, 0.50)",
-        "--frame-color": "#34D399",
-        "--btn-text": "#04160F",
+        "--bg-base": "#091B15",
+        "--bg-surface": "rgba(12, 36, 27, 0.70)",
+        "--bg-elevated": "rgba(18, 52, 39, 0.82)",
+        "--border-hairline": "rgba(110, 231, 183, 0.24)",
+        "--border-strong": "rgba(253, 224, 71, 0.46)",
+        "--text-primary": "#F4FBF7",
+        "--text-secondary": "#B6D8C8",
+        "--accent": "#FDE047",
+        "--accent-bright": "#FEF9C3",
+        "--accent-tint": "rgba(52, 211, 153, 0.16)",
+        "--btn-text": "#091B15",
+        "--gold": "#FEF08A",
         "--love": "#FB7185",
-        "--hub-bg": "rgba(6, 22, 17, 0.82)"
+        "--particle-color": "#A7F3D0",
+        "--wheel-sel-fill": "#A3E635",
+        "--wheel-sel-stroke": "#A3E635",
+        "--wheel-sel-stroke-width": "1.6",
+        "--wheel-sel-text": "#091B15",
+        "--wheel-sel-glow": "none"
       }
     },
     summer: {
-      name: "Лето (Яркое море и пальмы)",
+      name: "Лето (Яркое море и солнце)",
       label: "ЛЕТО 2027",
       engine: "summer",
+      tgHeader: "#0099D6",
       vars: {
-        "--bg-base": "#0284C7",
-        "--bg-surface": "rgba(4, 42, 74, 0.62)",
-        "--bg-elevated": "rgba(6, 56, 94, 0.76)",
-        "--border-hairline": "rgba(254, 240, 138, 0.28)",
-        "--border-strong": "rgba(250, 204, 21, 0.55)",
+        "--bg-base": "#00B4D8",
+        "--bg-surface": "rgba(4, 54, 84, 0.56)",
+        "--bg-elevated": "rgba(6, 72, 108, 0.72)",
+        "--border-hairline": "rgba(254, 249, 195, 0.36)",
+        "--border-strong": "rgba(253, 224, 71, 0.65)",
         "--text-primary": "#FFFFFF",
-        "--text-secondary": "#E0F2FE",
-        "--accent": "#FACC15",
-        "--accent-bright": "#FEF08A",
-        "--accent-tint": "rgba(250, 204, 21, 0.20)",
-        "--accent-glow": "rgba(250, 204, 21, 0.60)",
-        "--frame-color": "#FDE047",
-        "--btn-text": "#082F49",
-        "--love": "#FB7185",
-        "--hub-bg": "rgba(4, 38, 66, 0.74)"
+        "--text-secondary": "#E0F7FA",
+        "--accent": "#FDE047",
+        "--accent-bright": "#FEF9C3",
+        "--accent-tint": "rgba(253, 224, 71, 0.20)",
+        "--btn-text": "#06364D",
+        "--gold": "#FEF08A",
+        "--love": "#FF4D79",
+        "--particle-color": "#FEF08A",
+        "--wheel-sel-fill": "#FFE600",
+        "--wheel-sel-stroke": "#FFFFFF",
+        "--wheel-sel-stroke-width": "2.6",
+        "--wheel-sel-text": "#042638",
+        "--wheel-sel-glow": "drop-shadow(0 0 6px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 12px rgba(253, 224, 71, 0.80))"
       }
     },
     autumn: {
       name: "Осень (Закат и клён)",
       label: "ОСЕНЬ 2027",
       engine: "autumn",
+      tgHeader: "#260C0B",
       vars: {
-        "--bg-base": "#120906",
-        "--bg-surface": "rgba(28, 17, 13, 0.72)",
-        "--bg-elevated": "rgba(44, 26, 20, 0.84)",
-        "--border-hairline": "rgba(251, 146, 60, 0.20)",
-        "--border-strong": "rgba(251, 146, 60, 0.44)",
-        "--text-primary": "#FFF6EE",
-        "--text-secondary": "#C2A18E",
+        "--bg-base": "#1F0B08",
+        "--bg-surface": "rgba(42, 16, 12, 0.72)",
+        "--bg-elevated": "rgba(60, 23, 16, 0.82)",
+        "--border-hairline": "rgba(251, 146, 60, 0.24)",
+        "--border-strong": "rgba(253, 186, 116, 0.45)",
+        "--text-primary": "#FFF7F2",
+        "--text-secondary": "#E0B6A3",
         "--accent": "#FB923C",
         "--accent-bright": "#FED7AA",
-        "--accent-tint": "rgba(251, 146, 60, 0.15)",
-        "--accent-glow": "rgba(251, 146, 60, 0.55)",
-        "--frame-color": "#FB923C",
-        "--btn-text": "#160903",
-        "--love": "#FB7185",
-        "--hub-bg": "rgba(22, 11, 8, 0.84)"
+        "--accent-tint": "rgba(251, 146, 60, 0.16)",
+        "--btn-text": "#1F0B08",
+        "--gold": "#FDBA74",
+        "--love": "#F43F5E",
+        "--particle-color": "#FDBA74",
+        "--wheel-sel-fill": "#F97316",
+        "--wheel-sel-stroke": "#F97316",
+        "--wheel-sel-stroke-width": "1.6",
+        "--wheel-sel-text": "#1F0B08",
+        "--wheel-sel-glow": "none"
       }
     }
   },
 
-  /* 1. Точечные праздники (имеют приоритет над сезонами) */
+  /* Точечные праздничные даты (приоритет выше сезонов) */
   HOLIDAY_DATES: [
-    { range: "12-31..01-10", theme: "new_year" },
     { date: "01-28", theme: "anniversary" },
     { date: "02-14", theme: "valentine" },
     { date: "03-18", theme: "birthday" }
   ],
 
-  /* 2. Сезоны по календарю России (действуют во все остальные дни) */
+  /* Календарная зима для России: Новый год строго 31.12–10.01, остальная зима — winter */
   SEASON_RANGES: [
-    { range: "12-01..02-29", theme: "winter" },
+    { range: "12-31..01-10", theme: "new_year" },
+    { range: "12-01..12-30", theme: "winter" },
+    { range: "01-11..02-29", theme: "winter" },
     { range: "03-01..05-31", theme: "spring" },
     { range: "06-01..08-31", theme: "summer" },
     { range: "09-01..11-30", theme: "autumn" }
   ],
 
-  /* 9 безлимитных привилегий внутри колеса */
-  PRIVILEGES: [
+  /* 9 безлимитных привилегий внутри колеса хронографа */
+  WHEEL_ITEMS: [
     { id: "back_massage",      num: "01", cat: "РЕЛАКС",       title: "Массаж спины" },
     { id: "foot_massage",      num: "02", cat: "РЕЛАКС",       title: "Тёплый массаж стоп" },
     { id: "full_body_massage", num: "03", cat: "РЕЛАКС",       title: "Массаж всего тела" },
